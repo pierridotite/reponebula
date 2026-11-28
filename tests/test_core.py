@@ -1,0 +1,149 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from reponebula.build import build, site_view, update_history  # noqa: E402
+from reponebula.collect import merge  # noqa: E402
+from reponebula.dive import dive  # noqa: E402
+from reponebula.mcp_server import handle  # noqa: E402
+from reponebula.picks import picks_markdown  # noqa: E402
+from reponebula.text import tokens  # noqa: E402
+from reponebula.tree import walk  # noqa: E402
+from reponebula.weight import signals, weight  # noqa: E402
+
+NOW = datetime(2026, 11, 28, tzinfo=timezone.utc)
+ITEMS = json.loads((ROOT / "tests/fixtures/items.json").read_text())
+
+
+class TestText(unittest.TestCase):
+    def test_tokens_fold_plurals_and_drop_stop_words(self):
+        self.assertEqual(tokens("The Android agents for testing"), ["android", "agent", "testing"])
+
+
+class TestWeight(unittest.TestCase):
+    def test_more_stars_weigh_more(self):
+        base = {"stars": 50, "forks": 5, "license": "mit", "created": "2025-01-01T00:00:00Z",
+                "pushed": "2026-11-20T00:00:00Z"}
+        big = dict(base, stars=50000, forks=3000)
+        self.assertGreater(weight(signals(big, now=NOW)), weight(signals(base, now=NOW)))
+
+    def test_momentum_uses_last_snapshot(self):
+        it = {"stars": 1100, "created": "2020-01-01T00:00:00Z"}
+        prev = {"stars": 1000, "seen": "2026-11-21T00:00:00+00:00"}
+        self.assertEqual(signals(it, prev, NOW)["stars_per_week"], 100.0)
+
+    def test_idle_repo_loses_activity(self):
+        fresh = signals({"pushed": "2026-11-27T00:00:00Z"}, now=NOW)["activity"]
+        idle = signals({"pushed": "2025-11-27T00:00:00Z"}, now=NOW)["activity"]
+        self.assertGreater(fresh, 0.95)
+        self.assertLess(idle, 0.1)
+
+
+class TestMerge(unittest.TestCase):
+    def test_merge_keeps_strongest_kind_and_all_themes(self):
+        store = {}
+        merge(store, {"id": "a/b", "kind": "repo", "kinds": ["repo"], "themes": ["x"], "stars": 10})
+        merge(store, {"id": "a/b", "kind": "skill", "kinds": ["skill"], "themes": ["y"], "skills": ["S/SKILL.md"]})
+        self.assertEqual(store["a/b"]["kind"], "skill")
+        self.assertEqual(store["a/b"]["themes"], ["x", "y"])
+        self.assertEqual(store["a/b"]["kinds"], ["repo", "skill"])
+
+
+class TestNebula(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.n = build(ITEMS, now=NOW, tree_opts={"leaf_max": 4})
+
+    def test_every_item_is_in_exactly_one_leaf(self):
+        seen = [i for node in walk(self.n["tree"]) for i in node.get("items", [])]
+        self.assertEqual(sorted(seen), sorted(it["id"] for it in ITEMS))
+
+    def test_tree_is_deterministic(self):
+        again = build(ITEMS, now=NOW, tree_opts={"leaf_max": 4})
+        self.assertEqual(json.dumps(again["tree"]), json.dumps(self.n["tree"]))
+
+    def test_tree_splits_and_labels(self):
+        self.assertTrue(self.n["tree"].get("children"))
+        for node in walk(self.n["tree"]):
+            self.assertTrue(node["label"])
+
+    def test_dive_finds_android_tools_for_android_request(self):
+        res = dive(self.n, "android ui automation with adb", top=3)
+        self.assertTrue(res["picks"])
+        self.assertIn("android", res["picks"][0]["why"] + res["picks"][0]["name"].lower())
+
+    def test_dive_filters_by_kind(self):
+        res = dive(self.n, "testing", top=10, kinds={"skill"})
+        self.assertTrue(all(p["kind"] == "skill" for p in res["picks"]))
+
+    def test_dive_on_unknown_words_returns_nothing(self):
+        self.assertEqual(dive(self.n, "zzqx", top=3)["picks"], [])
+
+    def test_links_explain_themselves(self):
+        self.assertTrue(self.n["links"])
+        self.assertTrue(all(l["because"] for l in self.n["links"]))
+
+    def test_site_view_is_lighter(self):
+        v = site_view(self.n)
+        self.assertNotIn("vector", v["items"][0])
+        self.assertNotIn("centroid", v["tree"])
+
+    def test_history_keeps_weekly_snapshot(self):
+        h = update_history({}, ITEMS, NOW)
+        self.assertEqual(len(h), len(ITEMS))
+        later = update_history(h, [dict(ITEMS[0], stars=99999)], NOW)
+        self.assertEqual(later[ITEMS[0]["id"]]["stars"], ITEMS[0]["stars"])
+
+    def test_picks_markdown(self):
+        profile = {"project": {"name": "demo", "exclude": []},
+                   "needs": [{"name": "Phones", "ask": "android automation", "top": 2}]}
+        md = picks_markdown(self.n, profile)
+        self.assertIn("## Phones", md)
+        self.assertIn("| [", md)
+
+    def test_mcp_server_lists_and_calls_tools(self):
+        init = handle(self.n, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+        self.assertEqual(init["result"]["serverInfo"]["name"], "reponebula")
+        tools = handle(self.n, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        self.assertEqual({t["name"] for t in tools["result"]["tools"]}, {"dive", "branches", "item"})
+        out = handle(self.n, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                              "params": {"name": "dive", "arguments": {"request": "browser automation"}}})
+        self.assertIn("picks", json.loads(out["result"]["content"][0]["text"]))
+        bad = handle(self.n, {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+                              "params": {"name": "item", "arguments": {"id": "no/such"}}})
+        self.assertTrue(bad["result"]["isError"])
+        self.assertIsNone(handle(self.n, {"jsonrpc": "2.0", "method": "notifications/initialized"}))
+
+
+class TestCli(unittest.TestCase):
+    def test_build_dive_picks_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "data").mkdir()
+            (tmp / "data/items.json").write_text(json.dumps(ITEMS))
+            (tmp / "nebula.toml").write_text('[tree]\nleaf_max = 4\n[site]\ndir = "site"\n')
+            (tmp / "profiles").mkdir()
+            (tmp / "profiles/demo.toml").write_text(
+                '[project]\nname = "demo"\n[[needs]]\nname = "Tests"\nask = "llm testing agent"\n')
+            run = lambda *a: subprocess.run([sys.executable, "-m", "reponebula", *a], cwd=tmp,  # noqa: E731
+                                            capture_output=True, text=True, env={"PYTHONPATH": str(ROOT)})
+            r = run("build")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue((tmp / "site/nebula.json").exists())
+            r = run("dive", "android automation", "--top", "2")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("1. ", r.stdout)
+            r = run("picks")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("# Picks for demo", (tmp / "picks/demo.md").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

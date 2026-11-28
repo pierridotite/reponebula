@@ -1,0 +1,56 @@
+# What the map watches. Each theme runs a few GitHub searches, a SKILL.md search
+# and an MCP registry search. Keep queries short: GitHub matches name, description and topics.
+
+[collect]
+min_stars = 30          # a repo must have at least this many stars to be on the map...
+active_days = 365       # ...and a push in the last year
+fresh_days = 45         # newer repos are also taken from 3 stars, to catch rising ones
+min_stars_skill = 5
+min_stars_mcp = 10
+per_query = 30
+
+[tree]
+leaf_max = 10           # a branch splits when it holds more than this
+max_children = 6
+max_depth = 4
+
+[enrich]
+model = "claude-opus-5-5"  # only used by `reponebula enrich`; claude-haiku-5-5 costs far less
+
+[site]
+dir = "site"
+
+[[themes]]
+name = "agent testing"
+queries = ["mobile testing agent", "llm app testing", "ai qa agent", "e2e testing ai"]
+skill_queries = ["testing", "qa"]
+mcp_queries = ["testing", "playwright"]
+
+[[themes]]
+name = "android automation"
+queries = ["android automation", "android ui automation llm", "adb agent", "appium"]
+skill_queries = ["android"]
+mcp_queries = ["android", "mobile"]
+
+[[themes]]
+name = "record and replay"
+queries = ["record replay testing", "test generation from traces", "gui testing exploration"]
+skill_queries = ["replay"]
+
+[[themes]]
+name = "computer use agents"
+queries = ["gui agent", "computer use agent", "browser agent"]
+skill_queries = ["browser automation"]
+mcp_queries = ["browser"]
+
+[[themes]]
+name = "research writing"
+queries = ["paper writing llm", "academic research agent", "latex ai"]
+skill_queries = ["paper writing", "research"]
+mcp_queries = ["arxiv"]
+
+[[themes]]
+name = "agent skills"
+queries = ["claude skills", "agent skills", "claude code plugin"]
+skill_queries = ["claude code"]
+mcp_queries = ["github"]

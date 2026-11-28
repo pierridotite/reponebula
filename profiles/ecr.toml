@@ -1,0 +1,27 @@
+[project]
+name = "explore-compile-replay"
+url = "https://github.com/pierridotite/explore-compile-replay"
+about = "ECR: an AI agent explores an app once, its path is compiled into a plain trace, and the trace is replayed for free on every change."
+exclude = ["pierridotite/explore-compile-replay", "pierridotite/mobile-agent-testers"]
+
+[[needs]]
+name = "Replay and record tools to compare against"
+ask = "record and replay GUI tests from traces, deterministic replay"
+top = 6
+
+[[needs]]
+name = "Android drivers for the replayer"
+ask = "android ui automation adb driver accessibility tree"
+top = 5
+
+[[needs]]
+name = "Agent skills for the paper"
+ask = "academic paper writing research latex"
+kinds = ["skill"]
+top = 5
+
+[[needs]]
+name = "MCP servers an agent could explore with"
+ask = "mobile android browser automation"
+kinds = ["mcp"]
+top = 5

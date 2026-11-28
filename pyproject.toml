@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reponebula"
+version = "0.1.0"
+description = "A weighted map of useful repos, agent skills and MCP servers, that an AI can dive into for your project"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Pierre RAFFALLI" }]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["github", "agent-skills", "mcp", "discovery", "knowledge-map", "claude"]
+
+[project.optional-dependencies]
+enrich = ["anthropic>=1.0"]
+
+[project.scripts]
+reponebula = "reponebula.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pierridotite/reponebula"
+Map = "https://pierridotite.github.io/reponebula/"
+
+[tool.setuptools]
+packages = ["reponebula"]

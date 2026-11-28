@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - name: The map in the repo still builds
+        if: hashFiles('data/items.json') != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/data" && cp data/items.json "$RUNNER_TEMP/data/items.json"
+          python -m reponebula --data "$RUNNER_TEMP/data" build
+          python -m reponebula --data "$RUNNER_TEMP/data" dive "android automation" --top 3

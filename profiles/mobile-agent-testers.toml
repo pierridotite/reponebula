@@ -1,0 +1,27 @@
+[project]
+name = "mobile-agent-testers"
+url = "https://github.com/pierridotite/mobile-agent-testers"
+about = "AI personas test a mobile app on real or emulated phones, then the paths become replayable checks."
+exclude = ["pierridotite/explore-compile-replay", "pierridotite/mobile-agent-testers"]
+
+[[needs]]
+name = "Other AI testers for mobile apps"
+ask = "llm agent testing mobile app android"
+top = 6
+
+[[needs]]
+name = "Phone control layers"
+ask = "android automation adb emulator control"
+top = 5
+
+[[needs]]
+name = "Skills for testing and QA"
+ask = "testing qa end to end"
+kinds = ["skill"]
+top = 5
+
+[[needs]]
+name = "MCP servers for phones"
+ask = "android mobile device"
+kinds = ["mcp"]
+top = 5

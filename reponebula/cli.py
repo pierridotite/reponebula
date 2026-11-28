@@ -1,0 +1,111 @@
+"""Command line: collect, build, dive, picks, enrich, mcp."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tomllib
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .build import build, site_view, update_history, write_json
+from .dive import dive
+from .enrich import apply_cache
+from .picks import picks_markdown
+
+
+def _load(path: Path, default=None):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="reponebula", description=__doc__)
+    ap.add_argument("--config", default="nebula.toml", type=Path)
+    ap.add_argument("--data", default="data", type=Path, help="folder for items, nebula and caches")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("collect", help="fetch repos, skills and MCP servers (no model)")
+    sub.add_parser("build", help="weights, tree, links; writes data/nebula.json and site/nebula.json")
+    d = sub.add_parser("dive", help="ask the map for tools")
+    d.add_argument("request")
+    d.add_argument("--top", type=int, default=8)
+    d.add_argument("--kind", action="append", choices=["repo", "skill", "mcp"])
+    d.add_argument("--min-stars", type=int, default=0)
+    d.add_argument("--json", action="store_true")
+    p = sub.add_parser("picks", help="write picks.md for each project profile")
+    p.add_argument("profiles", nargs="*", type=Path)
+    p.add_argument("--out", default="picks", type=Path)
+    e = sub.add_parser("enrich", help="optional: AI cards and branch names (uses your Anthropic credential)")
+    e.add_argument("--limit", type=int, help="describe at most N items this run")
+    e.add_argument("--model", help="override [enrich] model from the config")
+    sub.add_parser("mcp", help="serve the map to an AI assistant over MCP (stdio)")
+    a = ap.parse_args(argv)
+
+    config = tomllib.loads(a.config.read_text()) if a.config.exists() else {}
+    items_path, nebula_path = a.data / "items.json", a.data / "nebula.json"
+    now = datetime.now(timezone.utc)
+
+    if a.cmd == "collect":
+        from .collect import collect
+        items = collect(config)
+        write_json(items_path, items)
+        print(f"{len(items)} items written to {items_path}")
+    elif a.cmd == "build":
+        items = _load(items_path)
+        if items is None:
+            sys.exit(f"{items_path} not found: run `reponebula collect` first")
+        history = _load(a.data / "history.json", {})
+        cards = a.data / "cards.json"
+        if cards.exists():  # cards feed the text, so attach them before building
+            cache = json.loads(cards.read_text())
+            for it in items:
+                if it["id"] in cache.get("cards", {}):
+                    it["card"] = {k: v for k, v in cache["cards"][it["id"]].items() if k != "pushed"}
+        nebula = build(items, history, now, config.get("tree"))
+        apply_cache(nebula, cards)
+        write_json(nebula_path, nebula)
+        write_json(Path(config.get("site", {}).get("dir", "site")) / "nebula.json", site_view(nebula))
+        write_json(a.data / "history.json", update_history(history, items, now))
+        c = nebula["counts"]
+        print(f"nebula: {c['repo']} repos, {c['skill']} skills, {c['mcp']} MCP servers, {len(nebula['links'])} links")
+    elif a.cmd == "dive":
+        nebula = _need_nebula(nebula_path)
+        res = dive(nebula, a.request, a.top, set(a.kind) if a.kind else None, a.min_stars)
+        if a.json:
+            print(json.dumps(res, indent=1))
+        else:
+            for path in res["paths"][:3]:
+                print(f"branch: {path}")
+            for i, x in enumerate(res["picks"], 1):
+                print(f"{i}. {x['name']}  [{x['kind']}]  {x['url']}\n   {x['why']}\n   {x['summary'][:140]}")
+    elif a.cmd == "picks":
+        nebula = _need_nebula(nebula_path)
+        profiles = a.profiles or sorted(Path("profiles").glob("*.toml"))
+        a.out.mkdir(parents=True, exist_ok=True)
+        for pf in profiles:
+            prof = tomllib.loads(pf.read_text())
+            out = a.out / f"{pf.stem}.md"
+            out.write_text(picks_markdown(nebula, prof))
+            print(f"wrote {out}")
+    elif a.cmd == "enrich":
+        from .enrich import enrich
+        nebula = _need_nebula(nebula_path)
+        model = a.model or config.get("enrich", {}).get("model", "claude-opus-5-5")
+        usage = enrich(nebula, a.data / "cards.json", model, a.limit)
+        print(json.dumps({"model": model, **usage}))
+        print("run `reponebula build` to fold the cards into the map")
+    elif a.cmd == "mcp":
+        from .mcp_server import serve
+        serve(nebula_path)
+    return 0
+
+
+def _need_nebula(path: Path) -> dict:
+    nebula = _load(path)
+    if nebula is None:
+        sys.exit(f"{path} not found: run `reponebula build` first")
+    return nebula
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
