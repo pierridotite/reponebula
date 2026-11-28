@@ -1,6 +1,6 @@
 # Picks for mobile-agent-testers
 
-Built 2026-11-28 from 898 items (673 repos, 213 skills, 12 MCP servers).
+Built 2026-11-28 from 30000 items (28828 repos, 1076 skills, 96 MCP servers).
 
 AI personas test a mobile app on real or emulated phones, then the paths become replayable checks.
 
@@ -8,45 +8,45 @@ AI personas test a mobile app on real or emulated phones, then the paths become 
 
 Asked: "llm agent testing mobile app android"
 
-Branches visited: `All > android / automation > mobile / automation > automation / ios > ios / development`
+Branches visited: `All > remote / android > android / mobile > mobile / emulator > md / skill > skill / minisskill > minisskill / audit`; `All > remote / android > android / mobile > mobile / emulator > automation / kotlin > kotlin / application > application / autojs6`; `All > remote / android > android / mobile > mobile / emulator > automation / kotlin > java / application > application / reverse`
 
 | Pick | Kind | Stars | Why |
 | --- | --- | ---: | --- |
-| [droidrun/mobilerun](https://github.com/droidrun/mobilerun) | skill | 10,139 | matches mobile, android, llm; 10,139 stars; +119 stars/week |
-| [minitap-ai/mobile-use](https://github.com/minitap-ai/mobile-use) | repo | 3,426 | matches mobile, android, testing; 3,426 stars; +51 stars/week |
-| [droidrun/mobile-harness](https://github.com/droidrun/mobile-harness) | skill | 460 | matches mobile, android; 460 stars; +18 stars/week |
-| [X-PLUG/MobileAgent](https://github.com/X-PLUG/MobileAgent) | repo | 9,414 | matches mobile, android, agent; 9,414 stars; +64 stars/week |
-| [salmanashraf/mobile-ai-agents](https://github.com/salmanashraf/mobile-ai-agents) | repo | 39 | matches mobile, testing, android; 39 stars |
-| [kaeawc/auto-mobile](https://github.com/kaeawc/auto-mobile) | mcp | 58 | matches mobile, android; 58 stars |
+| [droidrun/mobilerun](https://github.com/droidrun/mobilerun) | skill | 10,139 | matches mobile, android, agent; 10,139 stars; +119 stars/week |
+| [callstack/agent-device](https://github.com/callstack/agent-device) | repo | 5,541 | matches mobile, testing, android; 5,541 stars; +128 stars/week |
+| [droid-ash/finalrun-agent](https://github.com/droid-ash/finalrun-agent) | repo | 311 | matches testing, mobile, android; 311 stars; +8 stars/week |
+| [Windscribe/Android-App](https://github.com/Windscribe/Android-App) | skill | 422 | matches android, mobile; 422 stars |
+| [wix/Detox](https://github.com/wix/Detox) | repo | 12,056 | matches testing, mobile, android; 12,056 stars; +22 stars/week |
+| [ceorkm/mobile-app-ui-design](https://github.com/ceorkm/mobile-app-ui-design) | skill | 610 | matches mobile, android, agent; 610 stars; +15 stars/week |
 
 ## Phone control layers
 
 Asked: "android automation adb emulator control"
 
-Branches visited: `All > android / automation > automation / adb > adb / tv`
+Branches visited: `All > remote / android > android / adb > adb / mobile > mobile / device > ladb / testing`; `All > remote / android > android / adb > adb / mobile > mobile / adbutil > adbutil / kotlin > kotlin / device`; `All > remote / android > android / adb > adb / mobile > mobile / device > forensic / device > automation / nico`
 
 | Pick | Kind | Stars | Why |
 | --- | --- | ---: | --- |
-| [robbin/android-adb-control](https://github.com/robbin/android-adb-control) | skill | 100 | matches control, adb, android; 100 stars; +14 stars/week |
-| [dtmilano/AndroidViewClient](https://github.com/dtmilano/AndroidViewClient) | repo | 1,721 | matches adb, android, automation; 1,721 stars |
-| [udhaykumarbala/cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) | repo | 2,552 | matches android, adb, automation; 2,552 stars; +468 stars/week |
-| [chuiziyao/rescue-old-android-tv](https://github.com/chuiziyao/rescue-old-android-tv) | repo | 20 | matches android, adb, automation; 20 stars; +5 stars/week |
-| [heixiua/qqmusic-coin-agent](https://github.com/heixiua/qqmusic-coin-agent) | repo | 6 | matches adb, android, automation; 6 stars |
+| [tiendung2k03/adb-control-gemini](https://github.com/tiendung2k03/adb-control-gemini) | repo | 91 | matches adb, control, android; 91 stars |
+| [mzlogin/awesome-adb](https://github.com/mzlogin/awesome-adb) | repo | 12,562 | matches adb, android; 12,562 stars; +23 stars/week |
+| [robbin/android-adb-control](https://github.com/robbin/android-adb-control) | skill | 100 | matches adb, control, android; 100 stars; +14 stars/week |
+| [mikechambers/adb-mcp](https://github.com/mikechambers/adb-mcp) | repo | 754 | matches adb, android; 754 stars; +8 stars/week |
+| [cocool97/adb_client](https://github.com/cocool97/adb_client) | repo | 407 | matches adb, android; 407 stars |
 
 ## Skills for testing and QA
 
 Asked: "testing qa end to end"
 
-Branches visited: `All > android / automation > test / testing > automation / testing > qa / testing`
+Branches visited: `All > testing / computer > test / automation > playwright / qa > qa / automation > automation / ai > ai / browser`
 
-Nothing on the map fits yet.
+| Pick | Kind | Stars | Why |
+| --- | --- | ---: | --- |
+| [PramodDutta/qaskills](https://github.com/PramodDutta/qaskills) | skill | 252 | matches qa, testing; 252 stars; +6 stars/week |
 
 ## MCP servers for phones
 
 Asked: "android mobile device"
 
-Branches visited: `All > android / automation > mobile / automation > automation / ios > ios / development`
+Branches visited: `All > remote / android > android / mobile > mobile / emulator > md / skill > skill / minisskill > minisskill / audit`; `All > remote / android > android / mobile > mobile / emulator > automation / kotlin > kotlin / application > application / autojs6`; `All > remote / android > android / mobile > mobile / emulator > automation / kotlin > java / application > application / reverse`
 
-| Pick | Kind | Stars | Why |
-| --- | --- | ---: | --- |
-| [kaeawc/auto-mobile](https://github.com/kaeawc/auto-mobile) | mcp | 58 | matches mobile, android; 58 stars |
+Nothing on the map fits yet.
