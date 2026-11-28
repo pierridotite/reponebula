@@ -30,7 +30,7 @@ Branches visited: `All > android / automation > automation / adb > adb / tv`; `A
 | [dtmilano/AndroidViewClient](https://github.com/dtmilano/AndroidViewClient) | repo | 1,721 | matches adb, android, ui; 1,721 stars |
 | [JMAN730/opendroid](https://github.com/JMAN730/opendroid) | repo | 1,310 | matches accessibility, android, automation; 1,310 stars; +48 stars/week |
 | [robbin/android-adb-control](https://github.com/robbin/android-adb-control) | skill | 100 | matches adb, android, automation; 100 stars; +14 stars/week |
-| [udhaykumarbala/cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) | repo | 2,551 | matches android, adb, automation; 2,551 stars; +468 stars/week |
+| [udhaykumarbala/cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) | repo | 2,552 | matches android, adb, automation; 2,552 stars; +468 stars/week |
 | [ManojDevarajulu/PocketAgent](https://github.com/ManojDevarajulu/PocketAgent) | repo | 5 | matches accessibility, android, adb; 5 stars |
 
 ## Agent skills for the paper

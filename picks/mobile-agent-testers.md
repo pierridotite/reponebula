@@ -29,7 +29,7 @@ Branches visited: `All > android / automation > automation / adb > adb / tv`
 | --- | --- | ---: | --- |
 | [robbin/android-adb-control](https://github.com/robbin/android-adb-control) | skill | 100 | matches control, adb, android; 100 stars; +14 stars/week |
 | [dtmilano/AndroidViewClient](https://github.com/dtmilano/AndroidViewClient) | repo | 1,721 | matches adb, android, automation; 1,721 stars |
-| [udhaykumarbala/cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) | repo | 2,551 | matches android, adb, automation; 2,551 stars; +468 stars/week |
+| [udhaykumarbala/cleanyourtv-app](https://github.com/udhaykumarbala/cleanyourtv-app) | repo | 2,552 | matches android, adb, automation; 2,552 stars; +468 stars/week |
 | [chuiziyao/rescue-old-android-tv](https://github.com/chuiziyao/rescue-old-android-tv) | repo | 20 | matches android, adb, automation; 20 stars; +5 stars/week |
 | [heixiua/qqmusic-coin-agent](https://github.com/heixiua/qqmusic-coin-agent) | repo | 6 | matches adb, android, automation; 6 stars |
 
