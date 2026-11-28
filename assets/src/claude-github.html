@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:675px;background:#07090f;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e8ecf4;overflow:hidden;position:relative}
+.bg{position:absolute;inset:-40px;background:url(map-3d.jpg) 42% 55%/190% auto no-repeat;opacity:.32;filter:saturate(1.2) blur(2px)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,9,15,.1) 0%,rgba(7,9,15,.85) 70%)}
+h1{position:absolute;top:34px;left:0;right:0;text-align:center;font-size:38px;font-weight:750;letter-spacing:-.5px}
+h1 span{color:#d97757}
+.sub{position:absolute;top:86px;left:0;right:0;text-align:center;font-size:18px;color:#9aa6bd}
+.row{position:absolute;top:150px;left:40px;right:40px;display:flex;align-items:center;justify-content:space-between}
+.card{background:rgba(16,20,30,.92);border:1px solid #2a3245;border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.claude{width:330px}
+.tag{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:#9aa6bd;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d97757;display:inline-block}
+.prompt{font-family:ui-monospace,Menlo,monospace;font-size:15.5px;line-height:1.5;background:#0b0e16;border-radius:10px;padding:14px;border:1px solid #232a3b}
+.prompt b{color:#d97757}
+.reply{margin-top:12px;font-size:14.5px;color:#c9d1e0;line-height:1.45}
+.mid{width:230px;text-align:center}
+.orb{width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd6a8,#d97757 35%,#6b3ca8 75%,#1b1f3a);box-shadow:0 0 60px rgba(217,119,87,.6),0 0 120px rgba(107,60,168,.5)}
+.mid h2{margin-top:16px;font-size:26px}
+.mid p{font-size:14px;color:#9aa6bd;margin-top:6px;line-height:1.4}
+.gh{width:360px}
+.repo{border:1px solid #2a3245;border-radius:10px;padding:10px 12px;margin-top:10px;background:#0b0e16}
+.repo:first-of-type{margin-top:0}
+.rn{font-size:15px;font-weight:650;color:#7fb3ff}
+.rk{font-size:12px;color:#9aa6bd;display:block;margin-bottom:3px}
+.rw{font-size:12.5px;color:#c9d1e0;margin-top:4px}
+.arrow{font-size:40px;color:#d97757;text-shadow:0 0 18px rgba(217,119,87,.8)}
+.foot{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:17px;color:#c9d1e0}
+.foot code{background:#151a26;border:1px solid #2a3245;border-radius:8px;padding:4px 10px;font-size:15px;color:#e8ecf4}
+</style></head><body>
+<div class="bg"></div><div class="vig"></div>
+<h1>Connect <span>Claude</span> to what's new on GitHub</h1>
+<div class="sub">16,000 repos, agent skills and MCP servers, refreshed every 3 days. Free, no API key.</div>
+<div class="row">
+ <div class="card claude">
+  <div class="tag"><span class="dot"></span>Claude Code</div>
+  <div class="prompt">&gt; use <b>reponebula</b> to find an MCP server to control an Android phone</div>
+  <div class="reply">Searching the map: android &gt; mobile automation &gt; adb. Here are the best fits, and why each one helps your project.</div>
+ </div>
+ <div class="arrow">&#10140;</div>
+ <div class="mid"><div class="orb"></div><h2>reponebula</h2><p>a weighted map,<br>searched through MCP</p></div>
+ <div class="arrow">&#10140;</div>
+ <div class="card gh">
+  <div class="tag"><span class="dot" style="background:#7fb3ff"></span>GitHub picks</div>
+  <div class="repo"><span class="rk">repo · 255★</span><div class="rn">hao-cyber/phone-mcp</div><div class="rw">matches phone, control, android</div></div>
+  <div class="repo"><span class="rk">skill · +14★/wk</span><div class="rn">robbin/android-adb-control</div><div class="rw">observe, act, verify over ADB</div></div>
+  <div class="repo"><span class="rk">repo · CLI + MCP server</span><div class="rn">nebigoktug/android-agent</div><div class="rw">agent drives your phone and its apps</div></div>
+ </div>
+</div>
+<div class="foot"><code>claude mcp add reponebula -- python -m reponebula --data ~/.reponebula mcp</code></div>
+</body></html>
