@@ -18,7 +18,7 @@
 
 </div>
 
-<p align="center"><a href="https://pierridotite.github.io/reponebula/"><img src="assets/preview.jpg" alt="The map: colored clouds of orbs, one per branch (AI agents and Claude skills, Android automation, computer use and browsers, research writing, record and replay). Each orb is a repo, a skill or an MCP server, bigger when it weighs more. The side panel lists the branches and the heaviest items." width="100%"></a></p>
+<p align="center"><a href="https://pierridotite.github.io/reponebula/"><img src="assets/preview.jpg" alt="The map: colored clouds of orbs, one per branch (AI coding, Claude skills, LLM tooling, MCP servers, Android and remote control, testing and computer use, API gateways, Claude plugins). Each orb is a repo, a skill or an MCP server, bigger when it weighs more. The side panel lists the branches and the heaviest items." width="100%"></a></p>
 
 New tools appear every day. GitHub Trending shows what is loud, skill directories list everything, and neither tells you what fits the project in front of you. reponebula keeps a map instead of a list: every few days it gathers as many repos, agent skills and MCP servers as GitHub's free API allows, weighs them, and arranges them into branches you can fly through. A request dives down those branches and comes back with the best weighted tools and the reason each was picked.
 
