@@ -28,7 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", default="data", type=Path, help="folder for items, nebula and caches")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("collect", help="fetch repos, skills and MCP servers (no model)")
+    co = sub.add_parser("collect", help="fetch repos, skills and MCP servers (no model)")
+    co.add_argument("--max-calls", type=int, help="override [collect] max_calls (a quick, smaller run)")
+    co.add_argument("--max-minutes", type=float, help="override [collect] max_minutes")
     sub.add_parser("build", help="weights, tree, links; writes data/nebula.json and site/nebula.json")
     d = sub.add_parser("dive", help="ask the map for tools")
     d.add_argument("request")
@@ -57,6 +59,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "collect":
         from .collect import collect
+        c = config.setdefault("collect", {})
+        if a.max_calls:
+            c["max_calls"] = a.max_calls
+        if a.max_minutes:
+            c["max_minutes"] = a.max_minutes
         items = collect(config, _load(items_path, []))
         write_json(items_path, items)
         print(f"{len(items)} items written to {items_path}")

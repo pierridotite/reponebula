@@ -1,0 +1,49 @@
+name: quick map
+
+# A smaller map published in about half an hour, for a first look while the full run is not done.
+# It reads nothing from and writes nothing to the data branch: the next full run replaces it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_calls:
+        description: "GitHub search calls (the full run uses 2600)"
+        default: "450"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: quick-map
+  cancel-in-progress: true
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.SEARCH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python -m reponebula collect --max-calls "${{ inputs.max_calls }}" --max-minutes 40
+      - name: Build
+        run: python -m reponebula build
+      - name: Bench
+        run: |
+          python -m reponebula bench > bench.txt
+          { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
