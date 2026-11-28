@@ -89,3 +89,20 @@ expect = ["anthropics/skills", "anthropics/claude-plugins-official"]
 [[case]]
 ask = "awesome lists of claude code skills"
 expect = ["ComposioHQ/awesome-claude-skills", "hesreallyhim/awesome-claude-code", "VoltAgent/awesome-agent-skills", "subinium/awesome-claude-code"]
+
+# Requests worded differently from the tools they expect (synonyms.py).
+[[case]]
+ask = "k8s cluster operations from claude code"
+expect = ["selvarajmurugesan90/ops-engineering-skills", "crazygit/kube-audit-kit", "k8s-servant/k8s-skills", "kubetail-org/kstack"]
+
+[[case]]
+ask = "headless chrome automation for an agent"
+expect = ["jo-inc/camofox-browser", "browser-use/browser-use", "vercel-labs/agent-browser", "microsoft/playwright-mcp"]
+
+[[case]]
+ask = "generate keynote decks from markdown"
+expect = ["chuspeeism/dashi-ppt-skill", "zhouwei713/luobo-ppt", "siril9/presentation-skill", "likaku/Mck-ppt-design-skill", "tristan-mcinnis/pptx-from-layouts-skill"]
+
+[[case]]
+ask = "transcribe audio with an agent"
+expect = ["AugustusW/audio-tldr-skill", "DayadaUP/claude-code-auto-video-edit", "hashfunction/MarkuprPlus"]

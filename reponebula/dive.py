@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import re
 
-from .text import Vocab, cosine, shared_terms, tokens
+from .synonyms import related
+from .text import Vocab, cosine, normalize, shared_terms, tokens
 
 # How close two branches must score before the dive explores both.
 TIE_MARGIN = 0.5
@@ -11,6 +12,23 @@ TIE_MARGIN = 0.5
 BRANCH_BONUS = 0.05
 # Curated lists only come back when asked for, so they never push tools out of the picks.
 LIST_WORDS = {"list", "awesome"}
+# Weight of the synonyms a request pulls in (see synonyms.py), against 1 for its own words.
+SYN_WEIGHT = 0.3
+
+
+def expand(vocab: Vocab, words: list[str]):
+    """Query vector from the request words, plus their synonyms at a lower weight."""
+    base = vocab.vector(words)
+    own = set(words)
+    extra = sorted({r for w in own for r in related(w)} - own)
+    extra = [t for t in extra if t in vocab.idf]
+    if not base or not extra:
+        return base
+    ext = vocab.vector(extra)
+    q = dict(base)
+    for t, x in ext.items():
+        q[t] = q.get(t, 0.0) + SYN_WEIGHT * x
+    return normalize(q)
 
 
 def _branch_score(query, node) -> float:
@@ -24,13 +42,13 @@ def dive(nebula: dict, request: str, top: int = 8, kinds: set[str] | None = None
     vocab.idf = nebula["idf"]
     vocab.default_idf = max(nebula["idf"].values(), default=1.0)
     words = tokens(request)
-    query = vocab.vector(words)
+    query = expand(vocab, words)
     raw = {w.rstrip("s") for w in re.findall(r"[a-z]+", request.lower())}
     wants_lists = bool(LIST_WORDS & raw)
     if kinds is None:
         kinds = {"list"} if wants_lists else {"repo", "skill", "mcp"}
     if kinds == {"list"}:  # lists are few and spread over every branch: rank them all
-        query = vocab.vector([w for w in words if w not in LIST_WORDS]) or query
+        query = expand(vocab, [w for w in words if w not in LIST_WORDS]) or query
     if not query:
         return {"request": request, "paths": [], "picks": []}
 

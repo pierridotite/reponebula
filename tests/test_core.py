@@ -275,3 +275,14 @@ class TestCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_synonyms_pull_in_related_words():
+    from reponebula.dive import expand
+    from reponebula.synonyms import related
+    from reponebula.text import Vocab
+    assert "kubernetes" in related("k8s") and "k8s" in related("kubernetes")
+    v = Vocab([["kubernetes", "cluster"], ["k8s"], ["video"]])
+    q = expand(v, ["k8s"])
+    assert q["k8s"] > q["kubernetes"] > 0
+    assert expand(v, ["video"]) == v.vector(["video"])  # no synonym in the corpus: unchanged
