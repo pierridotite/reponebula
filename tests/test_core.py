@@ -188,6 +188,38 @@ class TestBench(unittest.TestCase):
         self.assertTrue(all(c["ask"] and c["expect"] for c in cases))
 
 
+class TestEnrich(unittest.TestCase):
+    def test_enrich_writes_cards_in_parallel_with_a_fake_client(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        import reponebula.enrich as E
+        n = build(ITEMS, now=NOW, tree_opts={"leaf_max": 4})
+
+        class Fake:
+            def __init__(self):
+                self.beta = SimpleNamespace(messages=SimpleNamespace(create=self.create))
+                self.kwargs = []
+
+            def create(self, **kw):
+                self.kwargs.append(kw)
+                prompt = kw["messages"][0]["content"]
+                ids = [json.loads(l)["id"] for l in prompt.splitlines() if l.startswith('{"id"')]
+                if prompt.startswith("Name each group"):
+                    body = {i: "Name" for i in ids}
+                else:
+                    body = {i: {"summary": "s", "useful_for": ["x"], "category": "c"} for i in ids}
+                return SimpleNamespace(usage=SimpleNamespace(input_tokens=10, output_tokens=5), stop_reason="end_turn",
+                                       content=[SimpleNamespace(type="text", text=json.dumps(body))])
+
+        fake = Fake()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(E, "_client", lambda: fake):
+            usage = E.enrich(n, Path(tmp) / "cards.json", "claude-haiku-5-5", batch=5, workers=3)
+            self.assertEqual(usage["cards_written"], len(ITEMS))
+            self.assertNotIn("fallbacks", fake.kwargs[0])
+            est = E.estimate(n, Path(tmp) / "cards.json", "claude-haiku-5-5")
+            self.assertEqual(est["cards_to_write"], 0)
+
+
 class TestCli(unittest.TestCase):
     def test_build_dive_picks_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:

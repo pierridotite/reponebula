@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("enrich", help="optional: AI cards and branch names (uses your Anthropic credential)")
     e.add_argument("--limit", type=int, help="describe at most N items this run")
     e.add_argument("--model", help="override [enrich] model from the config")
+    e.add_argument("--estimate", action="store_true", help="print what the run would cost, call nothing")
     b = sub.add_parser("bench", help="score the dive on requests with known good answers")
     b.add_argument("--cases", default="bench/requests.toml", type=Path)
     b.add_argument("--json", action="store_true")
@@ -101,9 +102,12 @@ def main(argv: list[str] | None = None) -> int:
             out.write_text(picks_markdown(nebula, prof))
             print(f"wrote {out}")
     elif a.cmd == "enrich":
-        from .enrich import enrich
+        from .enrich import enrich, estimate
         nebula = _need_nebula(nebula_path)
-        model = a.model or config.get("enrich", {}).get("model", "claude-opus-5-5")
+        model = a.model or config.get("enrich", {}).get("model", "claude-haiku-5-5")
+        if a.estimate:
+            print(json.dumps(estimate(nebula, a.data / "cards.json", model, a.limit)))
+            return 0
         usage = enrich(nebula, a.data / "cards.json", model, a.limit)
         print(json.dumps({"model": model, **usage}))
         print("run `reponebula build` to fold the cards into the map")

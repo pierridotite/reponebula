@@ -21,7 +21,7 @@ max_children = 8
 max_depth = 6
 
 [enrich]
-model = "claude-opus-5-5"  # only used by `reponebula enrich`; claude-haiku-5-5 costs far less
+model = "claude-haiku-5-5"  # only used by `reponebula enrich`; `reponebula enrich --estimate` prints the cost first
 
 [site]
 dir = "site"

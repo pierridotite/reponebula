@@ -105,11 +105,12 @@ Collection, weights, tree and dive work without any model, for free. One optiona
 
 ```bash
 pip install "reponebula[enrich]"
-reponebula enrich --limit 500   # a short card per item and clear branch names
+reponebula enrich --estimate    # what it would cost, calls nothing
+reponebula enrich               # a short card per item and clear branch names
 reponebula build                # folds the cards into the map
 ```
 
-Cards are cached and only rewritten when a repo changes, so each item is described once. The model is set in `nebula.toml` (`claude-opus-5-5` by default, `claude-haiku-5-5` costs much less). In the workflow this step only runs when you start it by hand with "enrich" ticked and an `ANTHROPIC_API_KEY` secret set. The published page never calls a model.
+Cards are cached and only rewritten when a repo changes, so each item is described once. The model is set in `nebula.toml`: `claude-haiku-5-5` by default, about 7 US cents per thousand items, so a whole map of 30,000 items costs around 2 dollars the first time and much less after. In the workflow this step only runs when you start it by hand with "enrich" ticked and an `ANTHROPIC_API_KEY` secret set. The published page never calls a model.
 
 ## How the weight is computed
 
