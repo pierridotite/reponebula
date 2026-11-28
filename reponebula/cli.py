@@ -15,7 +15,7 @@ from .build import build, update_history, write_json
 from .layout import site_data
 from .dive import dive
 from .enrich import apply_cache
-from .picks import picks_markdown
+from .picks import format_markdown_table, picks_markdown
 
 
 def _load(path: Path, default=None):
@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--kind", action="append", choices=["repo", "skill", "mcp", "list"])
     d.add_argument("--min-stars", type=int, default=0)
     d.add_argument("--json", action="store_true")
+    d.add_argument("--markdown", action="store_true")
     pl = sub.add_parser("plan", help="candidates for a whole project, one dive per need")
     pl.add_argument("project")
     pl.add_argument("--need", action="append", help="a need to search for (repeat); generic needs when omitted")
@@ -99,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
         res = dive(nebula, a.request, a.top, set(a.kind) if a.kind else None, a.min_stars)
         if a.json:
             print(json.dumps(res, indent=1))
+        elif a.markdown:
+            print(format_markdown_table(res["picks"]))
         else:
             for path in res["paths"][:3]:
                 print(f"branch: {path}")
