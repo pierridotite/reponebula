@@ -25,9 +25,9 @@ New tools appear every day. GitHub Trending shows what is loud, skill directorie
 ## How it works
 
 1. **Collect.** Every 3 days a GitHub Action searches a broad set of themes (agent skills, MCP servers, AI agents, coding agents, testing, Android and mobile, record and replay, computer use, LLM tooling, research writing, developer tools, video and design). Each query is paged and sliced by star bands to get past GitHub's 1,000 results per query, every repo holding a `SKILL.md` is looked up, and the whole official MCP registry is read. Only free APIs, no model. Items found earlier stay on the map until they go unseen for 30 days, so the map grows from run to run.
-2. **Weigh.** Each item gets a weight from its stars, stars gained per week, recent activity, forks and license. Archived repos and registry entries without a real repo are dropped.
+2. **Weigh.** Each item gets a weight from its stars, stars gained per week, recent activity, forks and license. Archived repos and registry entries without a real repo are dropped. Awesome lists and other link collections are set apart as lists: they stay on the map, but they no longer push tools out of the answers.
 3. **Arrange.** Items are grouped into a tree of branches by what they are about, with links between close neighbours that say why they are close. The page places every branch as a cloud in 3D, and every item as an orb whose size follows its weight.
-4. **Dive.** A request starts at the top of the tree, picks the best branch level by level, and returns the best weighted items at the bottom.
+4. **Dive.** A request starts at the top of the tree and picks the best branches level by level. Every item is then scored on how well it matches and how much it weighs, with a small bonus inside the chosen branches, so a good tool filed one branch over is not lost. Lists only come back when the request asks for them ("awesome lists of claude skills").
 
 The page, the command line and the MCP server all read the same map.
 
@@ -39,6 +39,7 @@ reponebula fetch                     # download the latest published map
 
 reponebula dive "record and replay GUI tests from traces"
 reponebula dive "android device control" --kind mcp --min-stars 100
+reponebula dive "awesome lists for mobile testing"   # lists only come back when asked
 reponebula picks profiles/ecr.toml   # in a clone of this repo: writes picks/ecr.md
 ```
 
@@ -80,7 +81,7 @@ top = 5
 
 ## The page
 
-Drag to turn, scroll to zoom. Click a faint bubble or a branch name to dive into it, click an orb to open its card (what it does, its weight signal by signal, its skills, its close neighbours), double click an orb to dive into its branch. Search, kind, stars, freshness and license filters work at every level, and the address keeps where you are, so a view can be shared as a link.
+Drag to turn, scroll to zoom. Click a faint bubble or a branch name to dive into it, click an orb to open its card (what it does, its weight signal by signal, its skills, its close neighbours), double click an orb to dive into its branch. Lists are hidden until you tick "lists". Search, kind, stars, freshness and license filters work at every level, and the address keeps where you are, so a view can be shared as a link.
 
 ## Make your own map
 
@@ -121,6 +122,10 @@ Cards are cached and only rewritten when a repo changes, so each item is describ
 | Forks | 5% | log scale |
 
 The shares live in [reponebula/weight.py](reponebula/weight.py). The tree is a recursive k-means on TF-IDF vectors of names, descriptions, topics and cards, with a fixed seed, so the same input always gives the same map. A build of 25,000 items takes about a minute and a half.
+
+## How good are the picks
+
+[bench/requests.toml](bench/requests.toml) holds about twenty requests with the answers a person would expect ("control an android phone over adb", "search arxiv papers from claude", ...). `reponebula bench` runs them and prints the share of requests with an expected answer in the top 5 (hit@5) and the mean reciprocal rank. The map workflow runs it after every build and shows the score in the run summary, so a change to the weights or the tree is measured, not guessed. Add a case when the map gives you a bad answer.
 
 ## Tests
 

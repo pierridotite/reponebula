@@ -79,6 +79,7 @@ button { background: rgba(255,255,255,.06); border: 1px solid var(--line); color
     <label><input type="checkbox" class="kind" value="0" checked> repos</label>
     <label><input type="checkbox" class="kind" value="1" checked> skills</label>
     <label><input type="checkbox" class="kind" value="2" checked> MCP</label>
+    <label title="Awesome lists and link collections"><input type="checkbox" class="kind" value="3"> lists</label>
     <label>stars &ge; <input type="range" id="stars" min="0" max="5" step="0.25" value="0"><span id="starsv">0</span></label>
     <label>pushed <select id="fresh"><option value="0">any time</option><option value="30">last month</option><option value="90">last 3 months</option><option value="365">last year</option></select></label>
     <label><input type="checkbox" id="lic"> open license</label>
@@ -137,7 +138,7 @@ function init(data) {
   topOf = branches.map((b, i) => { let x = i; while (branches[x].parent > 0) x = branches[x].parent; return x; });
   const tops = children.get(0) || [];
   tops.forEach((t, k) => color[t] = new THREE.Color(PALETTE[k % PALETTE.length]));
-  $("stats").textContent = `${D.counts.repo.toLocaleString()} repos, ${D.counts.skill.toLocaleString()} skills, ${D.counts.mcp.toLocaleString()} MCP servers. Built ${D.built.slice(0, 10)}.`;
+  $("stats").textContent = `${D.counts.repo.toLocaleString()} repos, ${D.counts.skill.toLocaleString()} skills, ${D.counts.mcp.toLocaleString()} MCP servers, ${(D.counts.list || 0).toLocaleString()} lists. Built ${D.built.slice(0, 10)}.`;
 
   const geo = new THREE.IcosahedronGeometry(1, 2);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: false });

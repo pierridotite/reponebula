@@ -91,7 +91,7 @@ def site_data(nebula: dict, now_iso: str | None = None) -> dict:
             if len(lst) < 5:
                 lst.append(y)
 
-    kinds = ["repo", "skill", "mcp"]
+    kinds = ["repo", "skill", "mcp", "list"]
     rows = []
     for i, it in enumerate(items):
         x, y, z = points.get(it["id"], (0.0, 0.0, 0.0))

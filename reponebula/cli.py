@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("dive", help="ask the map for tools")
     d.add_argument("request")
     d.add_argument("--top", type=int, default=8)
-    d.add_argument("--kind", action="append", choices=["repo", "skill", "mcp"])
+    d.add_argument("--kind", action="append", choices=["repo", "skill", "mcp", "list"])
     d.add_argument("--min-stars", type=int, default=0)
     d.add_argument("--json", action="store_true")
     p = sub.add_parser("picks", help="write picks.md for each project profile")
@@ -42,6 +42,9 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("enrich", help="optional: AI cards and branch names (uses your Anthropic credential)")
     e.add_argument("--limit", type=int, help="describe at most N items this run")
     e.add_argument("--model", help="override [enrich] model from the config")
+    b = sub.add_parser("bench", help="score the dive on requests with known good answers")
+    b.add_argument("--cases", default="bench/requests.toml", type=Path)
+    b.add_argument("--json", action="store_true")
     sub.add_parser("mcp", help="serve the map to an AI assistant over MCP (stdio)")
     f = sub.add_parser("fetch", help="download the latest published map into the data folder")
     f.add_argument("--url", help="base URL of a published map (default: [site] url in the config)")
@@ -77,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             json.dump(nebula, fh, separators=(",", ":"), ensure_ascii=False)
         write_json(a.data / "history.json", update_history(history, items, now))
         c = nebula["counts"]
-        print(f"nebula: {c['repo']} repos, {c['skill']} skills, {c['mcp']} MCP servers, {len(nebula['links'])} links")
+        print(f"nebula: {c['repo']} repos, {c['skill']} skills, {c['mcp']} MCP servers, {c.get('list', 0)} lists, {len(nebula['links'])} links")
     elif a.cmd == "dive":
         nebula = _need_nebula(nebula_path)
         res = dive(nebula, a.request, a.top, set(a.kind) if a.kind else None, a.min_stars)
@@ -112,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
         nebula = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
         write_json(nebula_path, nebula)
         print(f"{len(nebula['items'])} items, built {nebula['built']}, saved to {nebula_path}")
+    elif a.cmd == "bench":
+        from .bench import report, run
+        result = run(_need_nebula(nebula_path), tomllib.loads(a.cases.read_text())["case"])
+        print(json.dumps(result, indent=1) if a.json else report(result))
     elif a.cmd == "mcp":
         from .mcp_server import serve
         serve(nebula_path)

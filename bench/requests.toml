@@ -1,0 +1,91 @@
+# Requests with the answers a person would expect. A case counts as a hit when any expected item
+# lands in the top 5. Cases whose expected items are all missing from the map are skipped, not failed.
+# Run: reponebula bench
+
+[[case]]
+ask = "control an android phone from an agent over adb"
+expect = ["CursorTouch/Android-MCP", "JuanCF/scrcpy-mcp", "senzhk/ADBKeyBoard", "openatx/uiautomator2", "google/artemis"]
+
+[[case]]
+ask = "mobile ui test automation framework"
+expect = ["appium/appium", "mobile-dev-inc/Maestro", "devicelab-dev/maestro-runner"]
+
+[[case]]
+ask = "let an agent drive a web browser"
+expect = ["browser-use/browser-use", "vercel-labs/agent-browser", "microsoft/playwright-mcp", "ChromeDevTools/chrome-devtools-mcp"]
+
+[[case]]
+ask = "playwright mcp server"
+expect = ["microsoft/playwright-mcp", "oss-invisible/playwright_mcp", "Azure/playwright-workspaces"]
+
+[[case]]
+ask = "debug a web page with chrome devtools from a coding agent"
+expect = ["ChromeDevTools/chrome-devtools-mcp"]
+
+[[case]]
+ask = "computer use agent for the linux desktop"
+expect = ["agent-sh/computer-use-linux", "e2b-dev/open-computer-use", "trycua/cua", "bytebot-ai/bytebot"]
+
+[[case]]
+ask = "parse screenshots into ui elements for a vision agent"
+expect = ["microsoft/OmniParser", "BanmaXM/operate-ui-by-screenshot"]
+
+[[case]]
+ask = "record http traffic and replay it in tests"
+expect = ["kiwicom/pytest-recording", "asmyshlyaev177/test-proxy-recorder"]
+
+[[case]]
+ask = "record desktop gui actions and replay them"
+expect = ["beuaaa/pywinauto_recorder"]
+
+[[case]]
+ask = "search arxiv papers from claude"
+expect = ["blazickjp/arxiv-mcp-server", "appautomaton/latex-arxiv-SKILL"]
+
+[[case]]
+ask = "write a latex paper"
+expect = ["ndpvt-web/latex-document-skill", "appautomaton/latex-arxiv-SKILL", "huangwb8/ChineseResearchLaTeX", "gulucaptain/Best-Paper-Writing-Skill"]
+
+[[case]]
+ask = "make slides for an academic talk"
+expect = ["Gabberflast/academic-pptx-skill", "tristan-mcinnis/pptx-from-layouts-skill"]
+
+[[case]]
+ask = "translate scientific pdf documents"
+expect = ["PDFMathTranslate/PDFMathTranslate"]
+
+[[case]]
+ask = "skills for an obsidian vault"
+expect = ["obsidianmd/obsidian-skills"]
+
+[[case]]
+ask = "security audit skill for code review"
+expect = ["cloudflare/security-audit-skill", "mukul975/Anthropic-Cybersecurity-Skills"]
+
+[[case]]
+ask = "fuzz llm prompts for injection"
+expect = ["prompt-security/ps-fuzz", "promptfoo/promptfoo"]
+
+[[case]]
+ask = "make videos programmatically with react"
+expect = ["remotion-dev/remotion", "BayramAnnakov/remotion-video-director", "Agentchengfeng/remotion-skill"]
+
+[[case]]
+ask = "app store screenshots"
+expect = ["adamlyttleapps/claude-skill-aso-appstore-screenshots", "7ANV1R/Store-Screenshot-Studio"]
+
+[[case]]
+ask = "up to date library documentation for coding agents"
+expect = ["upstash/context7"]
+
+[[case]]
+ask = "github mcp server for issues and pull requests"
+expect = ["github/github-mcp-server"]
+
+[[case]]
+ask = "official collection of agent skills from anthropic"
+expect = ["anthropics/skills", "anthropics/claude-plugins-official"]
+
+[[case]]
+ask = "awesome lists of claude code skills"
+expect = ["ComposioHQ/awesome-claude-skills", "hesreallyhim/awesome-claude-code", "VoltAgent/awesome-agent-skills", "subinium/awesome-claude-code"]

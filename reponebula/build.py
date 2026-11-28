@@ -11,6 +11,24 @@ from .tree import build as build_tree
 from .tree import neighbours
 from .weight import signals, weight
 
+KINDS = ("repo", "skill", "mcp", "list")
+
+
+LIST_TOPICS = {"awesome", "awesome-list", "awesome-lists", "curated-list"}
+LIST_PHRASES = ("curated list", "awesome list", "list of awesome", "collection of awesome", "curated resources")
+
+
+def is_list(it: dict) -> bool:
+    """Curated lists and link collections: useful to browse, but not tools to install."""
+    name = it["name"].split("/")[-1].lower()
+    desc = (it.get("description") or "").lower()
+    topics = set(it.get("topics", []))
+    if name.startswith("awesome") or name.endswith("awesome") or "-awesome-" in name:
+        return True
+    if it["kind"] != "repo":
+        return False
+    return bool(topics & LIST_TOPICS) or any(p in desc for p in LIST_PHRASES)
+
 
 def item_text(it: dict) -> str:
     name = it["name"].split("/")[-1]
@@ -29,6 +47,8 @@ def build(items: list[dict], history: dict | None = None, now: datetime | None =
     history = history or {}
     items = [dict(it) for it in items]
     for it in items:
+        if it["kind"] != "mcp" and is_list(it):
+            it["kind"] = "list"
         it["signals"] = signals(it, history.get(it["id"]), now)
         it["weight"] = weight(it["signals"])
     docs = [tokens(item_text(it)) for it in items]
@@ -41,7 +61,7 @@ def build(items: list[dict], history: dict | None = None, now: datetime | None =
     return {
         "version": __version__,
         "built": now.isoformat(timespec="seconds"),
-        "counts": {k: sum(1 for it in items if it["kind"] == k) for k in ("repo", "skill", "mcp")},
+        "counts": {k: sum(1 for it in items if it["kind"] == k) for k in KINDS},
         "items": sorted(items, key=lambda it: -it["weight"]),
         "tree": tree,
         "links": links,

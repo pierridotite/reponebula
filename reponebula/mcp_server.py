@@ -21,7 +21,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "request": {"type": "string", "description": "What you need, in plain words"},
-                "kinds": {"type": "array", "items": {"enum": ["repo", "skill", "mcp"]}},
+                "kinds": {"type": "array", "items": {"enum": ["repo", "skill", "mcp", "list"]}},
                 "top": {"type": "integer", "minimum": 1, "maximum": 30},
                 "min_stars": {"type": "integer", "minimum": 0},
             },

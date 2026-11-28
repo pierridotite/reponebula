@@ -66,6 +66,10 @@ jobs:
           python -m reponebula build
       - name: Picks
         run: python -m reponebula picks
+      - name: Bench
+        run: |
+          python -m reponebula bench > data/bench.txt
+          { echo '```'; cat data/bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Save the data on the data branch and the picks on main
         run: |
           git config user.name "github-actions[bot]"
@@ -77,7 +81,7 @@ jobs:
             cd "$tmp"
             git checkout --orphan data-new
             git rm -rfq . >/dev/null
-            cp "$GITHUB_WORKSPACE"/data/*.json .
+            cp "$GITHUB_WORKSPACE"/data/*.json "$GITHUB_WORKSPACE"/data/bench.txt .
             printf '# reponebula data\n\nRaw data of the map built on %s. Replaced at every run.\nThe map: https://pierridotite.github.io/reponebula/\n' "$stamp" > README.md
             git add -A
             git commit -qm "Data of $stamp"

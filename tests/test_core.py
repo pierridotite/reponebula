@@ -148,6 +148,46 @@ class TestNebula(unittest.TestCase):
         self.assertIsNone(handle(self.n, {"jsonrpc": "2.0", "method": "notifications/initialized"}))
 
 
+class TestLists(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        extra = {"id": "x/awesome-android", "name": "x/awesome-android", "url": "https://github.com/x/awesome-android",
+                 "kind": "repo", "stars": 90000, "forks": 9000, "license": "mit", "topics": ["android", "automation"],
+                 "description": "A curated list of android automation tools", "created": "2020-01-01T00:00:00Z",
+                 "pushed": "2026-11-27T00:00:00Z"}
+        cls.n = build(ITEMS + [extra], now=NOW, tree_opts={"leaf_max": 4})
+
+    def test_awesome_repo_becomes_a_list(self):
+        kinds = {it["id"]: it["kind"] for it in self.n["items"]}
+        self.assertEqual(kinds["x/awesome-android"], "list")
+        self.assertEqual(self.n["counts"]["list"], sum(1 for it in self.n["items"] if it["kind"] == "list"))
+
+    def test_lists_stay_out_of_tool_picks(self):
+        res = dive(self.n, "android ui automation", top=10)
+        self.assertNotIn("x/awesome-android", [p["id"] for p in res["picks"]])
+
+    def test_lists_come_back_when_asked(self):
+        res = dive(self.n, "awesome lists for android", top=3)
+        self.assertEqual([p["id"] for p in res["picks"]], ["x/awesome-android"])
+
+
+class TestBench(unittest.TestCase):
+    def test_bench_scores_hits_and_skips_unknown(self):
+        from reponebula.bench import report, run
+        n = build(ITEMS, now=NOW, tree_opts={"leaf_max": 4})
+        target = dive(n, "android automation", top=1)["picks"][0]["id"]
+        res = run(n, [{"ask": "android automation", "expect": [target]},
+                      {"ask": "android automation", "expect": ["no/such"]}])
+        self.assertEqual((res["scored"], res["hit_at_5"], res["mrr"]), (1, 1.0, 1.0))
+        self.assertIn("skip", report(res))
+
+    def test_bench_cases_file_parses(self):
+        import tomllib
+        cases = tomllib.loads((ROOT / "bench/requests.toml").read_text())["case"]
+        self.assertGreaterEqual(len(cases), 20)
+        self.assertTrue(all(c["ask"] and c["expect"] for c in cases))
+
+
 class TestCli(unittest.TestCase):
     def test_build_dive_picks_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
