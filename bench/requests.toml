@@ -4,11 +4,11 @@
 
 [[case]]
 ask = "control an android phone from an agent over adb"
-expect = ["CursorTouch/Android-MCP", "JuanCF/scrcpy-mcp", "senzhk/ADBKeyBoard", "openatx/uiautomator2", "google/artemis"]
+expect = ["CursorTouch/Android-MCP", "JuanCF/scrcpy-mcp", "senzhk/ADBKeyBoard", "openatx/uiautomator2", "google/artemis", "robbin/android-adb-control", "hao-cyber/phone-mcp"]
 
 [[case]]
 ask = "mobile ui test automation framework"
-expect = ["appium/appium", "mobile-dev-inc/Maestro", "devicelab-dev/maestro-runner"]
+expect = ["appium/appium", "mobile-dev-inc/Maestro", "devicelab-dev/maestro-runner", "google/earlgrey"]
 
 [[case]]
 ask = "let an agent drive a web browser"
@@ -44,11 +44,11 @@ expect = ["blazickjp/arxiv-mcp-server", "appautomaton/latex-arxiv-SKILL"]
 
 [[case]]
 ask = "write a latex paper"
-expect = ["ndpvt-web/latex-document-skill", "appautomaton/latex-arxiv-SKILL", "huangwb8/ChineseResearchLaTeX", "gulucaptain/Best-Paper-Writing-Skill"]
+expect = ["ndpvt-web/latex-document-skill", "appautomaton/latex-arxiv-SKILL", "huangwb8/ChineseResearchLaTeX", "gulucaptain/Best-Paper-Writing-Skill", "yunshenwuchuxun/latex-paper-skills", "pmichaillat/latex-paper"]
 
 [[case]]
 ask = "make slides for an academic talk"
-expect = ["Gabberflast/academic-pptx-skill", "tristan-mcinnis/pptx-from-layouts-skill"]
+expect = ["Gabberflast/academic-pptx-skill", "tristan-mcinnis/pptx-from-layouts-skill", "open-slide/open-slide", "kuneosu/make-slide"]
 
 [[case]]
 ask = "translate scientific pdf documents"
@@ -56,7 +56,7 @@ expect = ["PDFMathTranslate/PDFMathTranslate"]
 
 [[case]]
 ask = "skills for an obsidian vault"
-expect = ["obsidianmd/obsidian-skills"]
+expect = ["obsidianmd/obsidian-skills", "ebullient/obsidian-vault-mcp", "roasbeef/obsidian-claude-code", "breferrari/obsidian-mind"]
 
 [[case]]
 ask = "security audit skill for code review"
@@ -72,7 +72,7 @@ expect = ["remotion-dev/remotion", "BayramAnnakov/remotion-video-director", "Age
 
 [[case]]
 ask = "app store screenshots"
-expect = ["adamlyttleapps/claude-skill-aso-appstore-screenshots", "7ANV1R/Store-Screenshot-Studio"]
+expect = ["adamlyttleapps/claude-skill-aso-appstore-screenshots", "7ANV1R/Store-Screenshot-Studio", "parthjadhav/app-store-screenshots", "dotnetdreamer/open-screenshot-generator"]
 
 [[case]]
 ask = "up to date library documentation for coding agents"
@@ -93,11 +93,11 @@ expect = ["ComposioHQ/awesome-claude-skills", "hesreallyhim/awesome-claude-code"
 # Requests worded differently from the tools they expect (synonyms.py).
 [[case]]
 ask = "k8s cluster operations from claude code"
-expect = ["selvarajmurugesan90/ops-engineering-skills", "crazygit/kube-audit-kit", "k8s-servant/k8s-skills", "kubetail-org/kstack"]
+expect = ["selvarajmurugesan90/ops-engineering-skills", "crazygit/kube-audit-kit", "k8s-servant/k8s-skills", "kubetail-org/kstack", "reza-gholizade/k8s-mcp-server", "silenceper/mcp-k8s"]
 
 [[case]]
 ask = "headless chrome automation for an agent"
-expect = ["jo-inc/camofox-browser", "browser-use/browser-use", "vercel-labs/agent-browser", "microsoft/playwright-mcp"]
+expect = ["jo-inc/camofox-browser", "browser-use/browser-use", "vercel-labs/agent-browser", "microsoft/playwright-mcp", "chromedp/chromedp"]
 
 [[case]]
 ask = "generate keynote decks from markdown"
