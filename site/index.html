@@ -56,10 +56,32 @@ ul.list { list-style: none; padding-left: 0; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); z-index: 6; }
 .hint { color: var(--muted); font-size: 12px; }
 button { background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 12px; }
+#filters { display: contents; }
+#filt, #grab { display: none; }
 @media (max-width: 860px) {
-  #top { right: 0; }
-  #side { top: auto; height: 42vh; width: 100%; border-left: 0; border-top: 1px solid var(--line); }
-  input[type=search] { width: 100%; }
+  #top { right: 0; padding: 10px 12px 14px; gap: 6px; background: linear-gradient(to bottom, rgba(7,8,12,.92) 70%, rgba(7,8,12,0)); }
+  h1 { font-size: 15px; }
+  .stats { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 110px); }
+  .controls { padding: 6px; gap: 6px; flex-wrap: nowrap; }
+  input[type=search] { width: auto; flex: 1; min-width: 0; font-size: 16px; padding: 7px 9px; }
+  button { padding: 8px 11px; font-size: 13px; }
+  #filt { display: inline-block; }
+  #filt[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+  #filters { display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; flex-wrap: wrap; gap: 12px 16px; }
+  .filters-open #filters { display: flex; }
+  .controls { position: relative; }
+  .controls label { font-size: 14px; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  input[type=range] { width: 120px; }
+  #crumbs { font-size: 13px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #side { top: auto; height: 34vh; width: 100%; border-left: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 0 16px 24px; transition: height .25s ease; }
+  .sheet-open #side { height: 74vh; }
+  #grab { display: block; position: sticky; top: 0; width: calc(100% + 32px); margin: 0 -16px 6px; padding: 10px 0 8px; border: 0; border-radius: 0; background: var(--panel); z-index: 1; }
+  #grab span { display: block; width: 44px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin: 0 auto; }
+  .list li { margin: 0; padding: 7px 0; }
+  .sig { grid-template-columns: 76px 1fr 56px; }
+  #labels div { font-size: 10.5px; }
+  #labels div.b { font-size: 12px; }
 }
 </style>
 <script type="importmap">
@@ -76,6 +98,8 @@ button { background: rgba(255,255,255,.06); border: 1px solid var(--line); color
   <div class="row"><h1>reponebula</h1><span class="stats" id="stats"></span></div>
   <div class="row controls">
     <input type="search" id="q" placeholder="Search names, topics, summaries" aria-label="Search">
+    <button id="filt" aria-expanded="false" aria-controls="filters">filters</button>
+    <div id="filters">
     <label><input type="checkbox" class="kind" value="0" checked> repos</label>
     <label><input type="checkbox" class="kind" value="1" checked> skills</label>
     <label><input type="checkbox" class="kind" value="2" checked> MCP</label>
@@ -83,11 +107,12 @@ button { background: rgba(255,255,255,.06); border: 1px solid var(--line); color
     <label>stars &ge; <input type="range" id="stars" min="0" max="5" step="0.25" value="0"><span id="starsv">0</span></label>
     <label>pushed <select id="fresh"><option value="0">any time</option><option value="30">last month</option><option value="90">last 3 months</option><option value="365">last year</option></select></label>
     <label><input type="checkbox" id="lic"> open license</label>
+    </div>
     <button id="spin" title="Pause or resume the slow rotation">pause</button>
   </div>
   <div id="crumbs"></div>
 </div>
-<aside id="side"></aside>
+<aside id="side"><button id="grab" aria-label="Show more of the panel"><span></span></button><div id="sideBody"></div></aside>
 <div id="tip"></div>
 <div id="loading">Loading the map</div>
 <div id="poster"><h2>reponebula</h2><p>A 3D map of useful repos, agent skills and MCP servers. Bigger orbs weigh more.</p></div>
@@ -120,9 +145,14 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 1.4, 
 let mesh, glow, shells = new THREE.Group(), lines;
 scene.add(shells);
 
+const mobile = () => matchMedia("(max-width: 860px)").matches;
 function resize() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  // on a phone the panel covers the bottom third: centre the map in the part left above it
+  if (mobile() && !location.search.includes("poster")) camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
   if (glow) glow.material.uniforms.scale.value = h / 2;
 }
 addEventListener("resize", resize); resize();
@@ -270,7 +300,7 @@ function labels() {
   }
   // names of the heaviest visible orbs in focus
   let shown = 0;
-  const maxNames = focus === 0 ? 14 : 30;
+  const maxNames = mobile() ? (focus === 0 ? 0 : 8) : (focus === 0 ? 14 : 30);
   for (let i = 0; i < items.length && shown < maxNames; i++) {
     if (!visible[i] || !under(items[i][F.branch], focus) || (hits && !hits[i])) continue;
     const it = items[i]; const p = proj(it[F.x], it[F.y] + radiusOf(i) * 1.6, it[F.z]);
@@ -312,7 +342,7 @@ function pickShell() {
 }
 
 let down = null;
-renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; $("spin").textContent = "spin"; });
+renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; document.body.classList.remove("filters-open"); $("filt").setAttribute("aria-expanded", false); controls.autoRotate = false; $("spin").textContent = "spin"; });
 renderer.domElement.addEventListener("pointerup", e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const i = pick(e);
@@ -359,7 +389,7 @@ function crumbs() {
 }
 
 function side() {
-  const el = $("side");
+  const el = $("sideBody");
   if (selected >= 0) { el.innerHTML = card(selected); bind(el); return; }
   const here = [];
   for (let i = 0; i < items.length; i++) if (visible[i] && under(items[i][F.branch], focus) && (!hits || hits[i])) here.push(i);
@@ -399,6 +429,7 @@ function card(i) {
 
 function bind(el) {
   el.querySelectorAll("li[data-i]").forEach(li => li.onclick = () => {
+    document.body.classList.remove("sheet-open");
     const i = +li.dataset.i; selected = i;
     if (!under(items[i][F.branch], focus)) focus = 0;
     update(false); flyTo([items[i][F.x], items[i][F.y], items[i][F.z]], Math.max(radiusOf(i) * 14, 60));
@@ -424,6 +455,8 @@ $("stars").oninput = e => { S.stars = +e.target.value; $("starsv").textContent =
 $("stars").onchange = () => update(false);
 $("fresh").onchange = e => { S.fresh = +e.target.value; update(false); };
 $("lic").onchange = e => { S.lic = e.target.checked; update(false); };
+$("filt").onclick = () => { const open = document.body.classList.toggle("filters-open"); $("filt").setAttribute("aria-expanded", open); };
+$("grab").onclick = () => document.body.classList.toggle("sheet-open");
 $("spin").onclick = () => { controls.autoRotate = !controls.autoRotate; $("spin").textContent = controls.autoRotate ? "pause" : "spin"; };
 </script>
 </body>

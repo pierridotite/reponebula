@@ -1,0 +1,42 @@
+name: site
+
+# Publish a change to the page without collecting again: keep the map data that is online,
+# replace the page files around it.
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Keep the map data that is online
+        run: |
+          base="${{ steps.pages.outputs.base_url }}"
+          for f in nebula-3d.json nebula.json.gz; do
+            curl -fsSL "$base/$f" -o "site/$f"
+          done
+          ls -la site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
