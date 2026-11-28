@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="reponebula">
+  <rect x="1" y="1" width="94" height="94" rx="21" fill="#18181B" stroke="#3F3F46" stroke-width="2"/>
+  <g stroke="#71717A" stroke-width="1.6" stroke-linecap="round">
+    <line x1="42" y1="50" x2="68" y2="30"/>
+    <line x1="42" y1="50" x2="66" y2="68"/>
+    <line x1="42" y1="50" x2="22" y2="27"/>
+    <line x1="66" y1="68" x2="78" y2="52"/>
+  </g>
+  <circle cx="42" cy="50" r="15" fill="#FFFFFF"/>
+  <circle cx="68" cy="30" r="8" fill="#2EA043"/>
+  <circle cx="66" cy="68" r="6.5" fill="#FFFFFF"/>
+  <circle cx="22" cy="27" r="4.5" fill="#FFFFFF"/>
+  <circle cx="78" cy="52" r="3.5" fill="#FFFFFF"/>
+  <circle cx="24" cy="72" r="2.6" fill="#A1A1AA"/>
+</svg>

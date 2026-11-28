@@ -10,7 +10,7 @@ import random
 from .text import Vector, cosine, mean, shared_terms, top_terms
 
 
-def _kmeans(vectors: list[Vector], k: int, seed: int, rounds: int = 25) -> list[int]:
+def _kmeans(vectors: list[Vector], k: int, seed: int, rounds: int = 15) -> list[int]:
     rng = random.Random(seed)
     n = len(vectors)
     # k-means++ start
@@ -74,11 +74,29 @@ def build(items: list[dict], vectors: list[Vector], leaf_max: int = 10, max_chil
     return node(list(range(len(items))), 0, "0", set())
 
 
-def neighbours(items: list[dict], vectors: list[Vector], k: int = 4, floor: float = 0.18) -> list[dict]:
-    """Cross links: each item to its k closest items above a similarity floor."""
+def neighbours(items: list[dict], vectors: list[Vector], k: int = 4, floor: float = 0.18,
+               probe_terms: int = 6, max_postings: int = 3000) -> list[dict]:
+    """Cross links: each item to its k closest items above a similarity floor.
+
+    Candidates come from an inverted index on each item's strongest terms, so the cost grows
+    with the number of items sharing a term, not with the square of the map.
+    """
+    strongest = [[t for t, _ in sorted(v.items(), key=lambda p: (-p[1], p[0]))[:probe_terms]] for v in vectors]
+    postings: dict[str, list[int]] = {}
+    for i, terms in enumerate(strongest):
+        for t in terms:
+            postings.setdefault(t, []).append(i)
+    for plist in postings.values():
+        plist.sort(key=lambda j: -items[j].get("weight", 0))
     links = {}
     for i, a in enumerate(vectors):
-        scored = sorted(((cosine(a, b), j) for j, b in enumerate(vectors) if j != i), reverse=True)[:k]
+        cand: set[int] = set()
+        for t in strongest[i]:
+            plist = postings.get(t, [])
+            # very common terms: keep only the heaviest items that carry them
+            cand.update(plist if len(plist) <= max_postings else plist[:max_postings])
+        cand.discard(i)
+        scored = sorted(((cosine(a, vectors[j]), j) for j in cand), reverse=True)[:k]
         for s, j in scored:
             if s < floor:
                 continue

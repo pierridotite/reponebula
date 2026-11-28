@@ -4,238 +4,426 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reponebula</title>
-<meta name="description" content="A weighted map of useful repos, agent skills and MCP servers. Dive into a branch, filter, pick by hand.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="A 3D map of useful repos, agent skills and MCP servers. Bigger orbs weigh more. Dive into a branch, filter, pick by hand.">
 <style>
 :root {
-  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e2e2de;
-  --accent: #3b5bdb; --hl: #e8590c;
-  --c0: #4c6ef5; --c1: #12b886; --c2: #f59f00; --c3: #e64980; --c4: #7950f2; --c5: #15aabf; --c6: #82c91e; --c7: #fd7e14;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111214; --panel: #1a1b1e; --ink: #ececef; --muted: #9a9aa2; --line: #2c2d31;
-    --accent: #748ffc; --hl: #ff922b;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #111214; --panel: #1a1b1e; --ink: #ececef; --muted: #9a9aa2; --line: #2c2d31;
-  --accent: #748ffc; --hl: #ff922b;
+  --bg: #07080c; --panel: rgba(16, 18, 26, .9); --ink: #e9eaf0; --muted: #9196a6; --line: rgba(255,255,255,.1);
+  --accent: #8da2ff; --hl: #ffb454;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-header h1 { font-size: 17px; margin: 0 8px 0 0; letter-spacing: .2px; }
-header .stats { color: var(--muted); font-size: 12px; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-left: auto; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: radial-gradient(ellipse at 50% 40%, #121626 0%, var(--bg) 70%); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#top { position: fixed; top: 0; left: 0; right: 380px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 3; }
+#top > * { pointer-events: auto; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+h1 { font-size: 17px; margin: 0; letter-spacing: .3px; }
+.stats { color: var(--muted); font-size: 12px; }
+.controls { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; backdrop-filter: blur(6px); }
 .controls label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); font-size: 12.5px; }
-input[type=search], select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; }
-input[type=search] { width: 220px; }
-input[type=range] { width: 110px; }
-main { display: grid; grid-template-columns: 1fr 360px; height: calc(100% - 58px); }
-#stage { position: relative; min-height: 420px; }
-#crumbs { position: absolute; top: 10px; left: 14px; right: 14px; font-size: 13px; z-index: 2; }
+input[type=search], select { background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; }
+input[type=search] { width: 230px; }
+input[type=range] { width: 100px; accent-color: var(--accent); }
+input[type=checkbox] { accent-color: var(--accent); }
+#crumbs { font-size: 13px; }
 #crumbs a { color: var(--accent); cursor: pointer; text-decoration: none; }
-#crumbs span.sep { color: var(--muted); margin: 0 6px; }
-svg { width: 100%; height: 100%; display: block; }
-circle.branch { fill: var(--panel); fill-opacity: .55; stroke: var(--line); cursor: zoom-in; }
-circle.branch:hover { stroke: var(--accent); stroke-width: 1.5px; }
-circle.item { cursor: pointer; stroke: var(--bg); stroke-width: .8px; }
-circle.item.dim { opacity: .15; }
-circle.item.hit { stroke: var(--hl); stroke-width: 2.5px; }
-circle.item.sel { stroke: var(--ink); stroke-width: 2.5px; }
-text { pointer-events: none; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
-text.blabel { font-weight: 600; font-size: 12.5px; }
-text.ilabel { font-size: 10.5px; }
-aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 14px 16px; }
-aside h2 { font-size: 15px; margin: 0 0 4px; }
-aside h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 18px 0 6px; }
-aside .meta { color: var(--muted); font-size: 12.5px; }
-aside a { color: var(--accent); }
+#crumbs .sep { color: var(--muted); margin: 0 6px; }
+#side { position: fixed; top: 0; right: 0; bottom: 0; width: 380px; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 14px 16px 24px; z-index: 4; backdrop-filter: blur(8px); }
+#side h2 { font-size: 15px; margin: 0 0 4px; }
+#side h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 18px 0 6px; }
+.meta { color: var(--muted); font-size: 12.5px; }
+a { color: var(--accent); }
 .pill { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; font-size: 11.5px; margin: 2px 4px 2px 0; color: var(--muted); }
-.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 2px 0 6px; }
+.sig { display: grid; grid-template-columns: 82px 1fr 64px; gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
-.sig { display: grid; grid-template-columns: 90px 1fr 54px; gap: 6px; align-items: center; font-size: 12px; }
-ol.list { padding-left: 20px; margin: 0; }
-ol.list li { margin: 4px 0; cursor: pointer; }
-ol.list li:hover { color: var(--accent); }
-ol.list .k { color: var(--muted); font-size: 11.5px; }
-.empty { color: var(--muted); }
-button.theme { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; font-size: 12px; }
-@media (max-width: 820px) {
-  main { grid-template-columns: 1fr; height: auto; }
-  #stage { height: 72vw; min-height: 340px; }
-  aside { border-left: 0; border-top: 1px solid var(--line); }
+ol.list, ul.list { padding-left: 20px; margin: 0; }
+ul.list { list-style: none; padding-left: 0; }
+.list li { margin: 4px 0; cursor: pointer; }
+.list li:hover { color: var(--accent); }
+.list .k { color: var(--muted); font-size: 11.5px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+#tip { position: fixed; pointer-events: none; z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; display: none; white-space: nowrap; }
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+#labels div { position: absolute; transform: translate(-50%, -50%); font-size: 11px; color: var(--ink); text-shadow: 0 0 4px #000, 0 0 2px #000; white-space: nowrap; }
+#labels div.b { font-size: 13px; font-weight: 650; color: #fff; letter-spacing: .2px; }
+.poster #top, .poster #side, .poster #tip { display: none; }
+#poster { display: none; position: fixed; left: 64px; bottom: 56px; z-index: 5; }
+.poster #poster { display: block; }
+#poster h2 { font-size: 64px; margin: 0; letter-spacing: -.5px; }
+#poster p { font-size: 26px; margin: 8px 0 0; color: #c9cddb; max-width: 760px; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); z-index: 6; }
+.hint { color: var(--muted); font-size: 12px; }
+button { background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; font-size: 12px; }
+@media (max-width: 860px) {
+  #top { right: 0; }
+  #side { top: auto; height: 42vh; width: 100%; border-left: 0; border-top: 1px solid var(--line); }
   input[type=search] { width: 100%; }
-  .controls { margin-left: 0; }
 }
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
-<header>
-  <h1>reponebula</h1>
-  <span class="stats" id="stats">loading</span>
-  <div class="controls">
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="top">
+  <div class="row"><h1>reponebula</h1><span class="stats" id="stats"></span></div>
+  <div class="row controls">
     <input type="search" id="q" placeholder="Search names, topics, summaries" aria-label="Search">
-    <label><input type="checkbox" class="kind" value="repo" checked> repos</label>
-    <label><input type="checkbox" class="kind" value="skill" checked> skills</label>
-    <label><input type="checkbox" class="kind" value="mcp" checked> MCP</label>
+    <label><input type="checkbox" class="kind" value="0" checked> repos</label>
+    <label><input type="checkbox" class="kind" value="1" checked> skills</label>
+    <label><input type="checkbox" class="kind" value="2" checked> MCP</label>
     <label>stars &ge; <input type="range" id="stars" min="0" max="5" step="0.25" value="0"><span id="starsv">0</span></label>
     <label>pushed <select id="fresh"><option value="0">any time</option><option value="30">last month</option><option value="90">last 3 months</option><option value="365">last year</option></select></label>
     <label><input type="checkbox" id="lic"> open license</label>
-    <button class="theme" id="theme" title="Switch theme">theme</button>
+    <button id="spin" title="Pause or resume the slow rotation">pause</button>
   </div>
-</header>
-<main>
-  <div id="stage"><div id="crumbs"></div><svg id="svg" role="img" aria-label="Map of repositories"></svg></div>
-  <aside id="side"></aside>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script>
-const COLORS = ["--c0","--c1","--c2","--c3","--c4","--c5","--c6","--c7"];
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let N, byId, focusPath = [], selected = null;
+  <div id="crumbs"></div>
+</div>
+<aside id="side"></aside>
+<div id="tip"></div>
+<div id="loading">Loading the map</div>
+<div id="poster"><h2>reponebula</h2><p>A 3D map of useful repos, agent skills and MCP servers. Bigger orbs weigh more.</p></div>
 
-const state = { q: "", kinds: new Set(["repo","skill","mcp"]), stars: 0, fresh: 0, lic: false };
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-fetch("nebula.json").then(r => r.json()).then(data => {
-  N = data;
-  byId = new Map(N.items.map(it => [it.id, it]));
-  N.tree.children?.forEach((c, i) => paint(c, COLORS[i % COLORS.length]));
-  document.getElementById("stats").textContent =
-    `${N.counts.repo} repos, ${N.counts.skill} skills, ${N.counts.mcp} MCP servers. Built ${N.built.slice(0,10)}.`;
-  focusPath = [N.tree];
+const PALETTE = ["#6c8cff", "#2fd3a2", "#ffb347", "#ff6fa8", "#a07cff", "#3fc7e8", "#9be15d", "#ff8a5c", "#f2d65c", "#c38bff", "#5ce1c6", "#ff9fd0"];
+const F = {};  // field index by name
+let D, items, branches, children = new Map(), topOf, color = [];
+const S = { q: "", kinds: new Set([0, 1, 2]), stars: 0, fresh: 0, lic: false };
+let focus = 0, selected = -1, visible = new Uint8Array(0), hits = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+
+// ---------- three.js scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x07080c, 0.00016);
+const camera = new THREE.PerspectiveCamera(55, 1, 1, 20000);
+camera.position.set(0, 300, 2600);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
+scene.add(new THREE.HemisphereLight(0xeef1ff, 0x343848, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 1.4, 1.2); scene.add(sun);
+
+let mesh, glow, shells = new THREE.Group(), lines;
+scene.add(shells);
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (glow) glow.material.uniforms.scale.value = h / 2;
+}
+addEventListener("resize", resize); resize();
+
+// ---------- data ----------
+fetch("nebula-3d.json").then(r => r.json()).then(init).catch(e => { $("loading").textContent = "Could not load the map: " + e; });
+
+function init(data) {
+  D = data; items = D.items; branches = D.branches;
+  D.fields.forEach((f, i) => F[f] = i);
+  branches.forEach((b, i) => { if (b.parent >= 0) { if (!children.has(b.parent)) children.set(b.parent, []); children.get(b.parent).push(i); } });
+  // top-level branch of every branch, for colors
+  topOf = branches.map((b, i) => { let x = i; while (branches[x].parent > 0) x = branches[x].parent; return x; });
+  const tops = children.get(0) || [];
+  tops.forEach((t, k) => color[t] = new THREE.Color(PALETTE[k % PALETTE.length]));
+  $("stats").textContent = `${D.counts.repo.toLocaleString()} repos, ${D.counts.skill.toLocaleString()} skills, ${D.counts.mcp.toLocaleString()} MCP servers. Built ${D.built.slice(0, 10)}.`;
+
+  const geo = new THREE.IcosahedronGeometry(1, 2);
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: false });
+  mesh = new THREE.InstancedMesh(geo, mat, items.length);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  glow = makeGlow(items.length);
+  scene.add(glow);
+  visible = new Uint8Array(items.length);
   readHash();
-  render();
-});
+  update(true);
+  $("loading").remove();
+  if (new URLSearchParams(location.search).has("poster")) { document.body.classList.add("poster"); controls.autoRotate = false; flight = null;
+    camera.position.set(-380, 260, 1750); controls.target.set(-420, 0, 0); controls.update(); }
+  animate();
+}
 
-function paint(node, color) { node.color = color; (node.children || []).forEach(c => paint(c, color)); }
+
+function makeGlow(n) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute("size", new THREE.BufferAttribute(new Float32Array(n), 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { scale: { value: innerHeight / 2 } },
+    vertexShader: `attribute float size; attribute vec3 color; varying vec3 vColor; uniform float scale;
+      void main() { vColor = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vColor;
+      void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = pow(1.0 - d, 2.2) * 0.5; gl_FragColor = vec4(vColor * a, a); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; return pts;
+}
+
+function radiusOf(i) {
+  const it = items[i], b = branches[it[F.branch]];
+  const w = it[F.weight];
+  return Math.max(2.5, b.r * (0.09 + 0.3 * Math.pow(w, 1.6)));
+}
+
+function under(bi, target) { let x = bi; while (x >= 0) { if (x === target) return true; x = branches[x].parent; } return false; }
 
 function passes(it) {
-  if (!state.kinds.has(it.kind)) return false;
-  if (it.stars < Math.round(Math.pow(10, state.stars)) - 1) return false;
-  if (state.lic && !(it.signals && it.signals.license)) return false;
-  if (state.fresh && (Date.now() - Date.parse(it.pushed)) / 864e5 > state.fresh) return false;
+  if (!S.kinds.has(it[F.kind])) return false;
+  if (it[F.stars] < Math.round(Math.pow(10, S.stars)) - 1) return false;
+  if (S.lic && !it[F.open_license]) return false;
+  if (S.fresh && it[F.idle_days] > S.fresh) return false;
   return true;
 }
 function matches(it) {
-  if (!state.q) return false;
-  const hay = [it.name, it.description, (it.topics||[]).join(" "), it.card?.summary || "", (it.card?.useful_for||[]).join(" ")].join(" ").toLowerCase();
-  return state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+  if (!S.q) return true;
+  const hay = (it[F.name] + " " + it[F.summary] + " " + it[F.topics] + " " + (it[F.useful_for] || []).join(" ")).toLowerCase();
+  return S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
 
-function toHierarchy(node) {
-  const kids = [];
-  (node.children || []).forEach(c => { const h = toHierarchy(c); if (h.children.length) kids.push(h); });
-  (node.items || []).forEach(id => { const it = byId.get(id); if (it && passes(it)) kids.push({ item: it, value: 0.04 + it.weight }); });
-  return { node, children: kids };
+const M = new THREE.Matrix4(), C = new THREE.Color(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), SC = new THREE.Vector3();
+function update(fly) {
+  hits = S.q ? new Uint8Array(items.length) : null;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const ok = passes(it);
+    visible[i] = ok ? 1 : 0;
+    const r = ok ? radiusOf(i) : 0;
+    V.set(it[F.x], it[F.y], it[F.z]); SC.set(r, r, r);
+    M.compose(V, Q, SC); mesh.setMatrixAt(i, M);
+    const inFocus = under(it[F.branch], focus);
+    const m = matches(it);
+    if (hits && m && ok) hits[i] = 1;
+    C.copy(color[topOf[it[F.branch]]] || color[0] || new THREE.Color("#8da2ff"));
+    if (i === selected) C.set("#ffffff");
+    else if (S.q && m) C.set("#ffb454");
+    if (!inFocus) C.multiplyScalar(0.12);
+    else if (S.q && !m) C.multiplyScalar(0.22);
+    mesh.setColorAt(i, C);
+    const gp = glow.geometry.attributes.position.array, gc = glow.geometry.attributes.color.array, gs = glow.geometry.attributes.size.array;
+    gp[3 * i] = it[F.x]; gp[3 * i + 1] = it[F.y]; gp[3 * i + 2] = it[F.z];
+    gc[3 * i] = C.r; gc[3 * i + 1] = C.g; gc[3 * i + 2] = C.b;
+    gs[i] = r * 5.5;
+  }
+  glow.geometry.attributes.position.needsUpdate = true; glow.geometry.attributes.color.needsUpdate = true; glow.geometry.attributes.size.needsUpdate = true;
+  mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  drawShells(); drawLinks(); crumbs(); side();
+  if (fly) flyTo(branches[focus].c, branches[focus].r * (focus === 0 ? 2.0 : 2.7));
+  writeHash();
 }
 
-function render() {
-  const focus = focusPath[focusPath.length - 1];
-  const svg = d3.select("#svg"); svg.selectAll("*").remove();
-  const box = document.getElementById("stage").getBoundingClientRect();
-  const W = box.width, H = box.height, size = Math.min(W, H) - 50;
-  const root = d3.hierarchy(toHierarchy(focus)).sum(d => d.value || 0).sort((a, b) => b.value - a.value);
-  if (!root.children) { svg.append("text").attr("x", W/2).attr("y", H/2).text("Nothing passes these filters."); crumbs(); side(focus); return; }
-  d3.pack().size([size, size]).padding(d => d.depth === 0 ? 10 : 3)(root);
-  const g = svg.append("g").attr("transform", `translate(${(W - size)/2},${(H - size)/2 + 16})`);
-  const nodes = root.descendants().slice(1);
-  const any = state.q && nodes.some(d => d.data.item && matches(d.data.item));
-
-  g.selectAll("circle").data(nodes).join("circle")
-    .attr("cx", d => d.x).attr("cy", d => d.y).attr("r", d => d.r)
-    .attr("class", d => d.data.item
-      ? "item" + (any ? (matches(d.data.item) ? " hit" : " dim") : "") + (selected === d.data.item.id ? " sel" : "")
-      : "branch")
-    .attr("fill", d => d.data.item ? css(colorOf(d)) : null)
-    .on("click", (e, d) => {
-      e.stopPropagation();
-      if (d.data.item) { selected = d.data.item.id; render(); return; }
-      const trail = d.ancestors().reverse().slice(1).map(a => a.data.node);
-      focusPath = focusPath.concat(trail); selected = null; writeHash(); render();
-    })
-    .append("title").text(d => d.data.item ? `${d.data.item.name} (${d.data.item.stars.toLocaleString()} stars)` : d.data.node.label);
-
-  g.selectAll("text.blabel").data(nodes.filter(d => !d.data.item && d.depth === 1 && d.r > 34)).join("text")
-    .attr("class", "blabel").attr("x", d => d.x).attr("y", d => d.y - d.r + 16).text(d => trim(d.data.node.label, d.r / 4));
-  g.selectAll("text.ilabel").data(nodes.filter(d => d.data.item && d.r > 18)).join("text")
-    .attr("class", "ilabel").attr("x", d => d.x).attr("y", d => d.y + 3.5).text(d => trim(d.data.item.name.split("/")[1], d.r / 3.2));
-
-  svg.on("click", () => { selected = null; render(); });
-  crumbs(); side(focus, root);
+function drawShells() {
+  shells.clear();
+  for (const ci of children.get(focus) || []) {
+    const b = branches[ci];
+    const s = new THREE.Mesh(new THREE.SphereGeometry(b.r, 32, 16),
+      new THREE.MeshBasicMaterial({ color: color[topOf[ci]] || 0x8da2ff, transparent: true, opacity: 0.045, depthWrite: false, side: THREE.BackSide }));
+    s.position.set(...b.c); s.userData.branch = ci; shells.add(s);
+  }
 }
 
-function colorOf(d) { let n = d.parent; while (n && !n.data.node?.color) n = n.parent; return n?.data.node?.color || focusPath.at(-1).color || "--c0"; }
-function trim(s, n) { n = Math.max(3, Math.floor(n)); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+function drawLinks() {
+  if (lines) { scene.remove(lines); lines.geometry.dispose(); lines = null; }
+  if (selected < 0) return;
+  const it = items[selected], pts = [];
+  for (const j of it[F.near] || []) {
+    pts.push(it[F.x], it[F.y], it[F.z], items[j][F.x], items[j][F.y], items[j][F.z]);
+  }
+  if (!pts.length) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
+  scene.add(lines);
+}
 
+// ---------- camera flights ----------
+let flight = null;
+function flyTo(center, dist) {
+  const target = new THREE.Vector3(...center);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (dir.lengthSq() < 0.5) dir.set(0, 0.15, 1).normalize();
+  flight = { t: 0, fromPos: camera.position.clone(), toPos: target.clone().add(dir.multiplyScalar(dist)), fromT: controls.target.clone(), toT: target };
+}
+
+// ---------- labels ----------
+function labels() {
+  const el = $("labels"); let html = ""; const boxes = [];
+  const free = (x, y, wpx) => { for (const b of boxes) if (Math.abs(b[0] - x) < (b[2] + wpx) / 2 + 6 && Math.abs(b[1] - y) < 15) return false; boxes.push([x, y, wpx]); return true; };
+  const w = innerWidth, h = innerHeight;
+  const proj = (x, y, z) => { V.set(x, y, z).project(camera); return V.z < 1 ? [(V.x + 1) / 2 * w, (1 - V.y) / 2 * h] : null; };
+  for (const ci of children.get(focus) || []) {
+    const b = branches[ci]; const p = proj(b.c[0], b.c[1] + b.r * 1.02, b.c[2]);
+    if (p && free(p[0], p[1], b.label.length * 7.5)) html += `<div class="b" style="left:${p[0]}px;top:${p[1]}px">${esc(b.label)}</div>`;
+  }
+  // names of the heaviest visible orbs in focus
+  let shown = 0;
+  const maxNames = focus === 0 ? 14 : 30;
+  for (let i = 0; i < items.length && shown < maxNames; i++) {
+    if (!visible[i] || !under(items[i][F.branch], focus) || (hits && !hits[i])) continue;
+    const it = items[i]; const p = proj(it[F.x], it[F.y] + radiusOf(i) * 1.6, it[F.z]);
+    const nm = it[F.name].split("/")[1];
+    if (!p || !free(p[0], p[1], nm.length * 6.3)) continue;
+    shown++; html += `<div style="left:${p[0]}px;top:${p[1]}px">${esc(nm)}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ---------- picking: analytic ray against spheres ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pick(ev) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  let best = -1, bestT = Infinity;
+  for (let i = 0; i < items.length; i++) {
+    if (!visible[i]) continue;
+    const it = items[i]; const r = radiusOf(i);
+    const ox = it[F.x] - o.x, oy = it[F.y] - o.y, oz = it[F.z] - o.z;
+    const t = ox * d.x + oy * d.y + oz * d.z; if (t < 0) continue;
+    const d2 = ox * ox + oy * oy + oz * oz - t * t;
+    if (d2 <= r * r * 1.4 && t < bestT) { bestT = t; best = i; }
+  }
+  return best;
+}
+function pickShell() {
+  let best = -1, bestT = Infinity;
+  const o = ray.ray.origin, d = ray.ray.direction;
+  for (const s of shells.children) {
+    const b = branches[s.userData.branch];
+    const ox = b.c[0] - o.x, oy = b.c[1] - o.y, oz = b.c[2] - o.z;
+    const t = ox * d.x + oy * d.y + oz * d.z; const d2 = ox * ox + oy * oy + oz * oz - t * t;
+    if (d2 <= b.r * b.r && t > 0 && t < bestT) { bestT = t; best = s.userData.branch; }
+  }
+  return best;
+}
+
+let down = null;
+renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; $("spin").textContent = "spin"; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const i = pick(e);
+  if (i >= 0) { selected = i; update(false); flyTo([items[i][F.x], items[i][F.y], items[i][F.z]], Math.max(radiusOf(i) * 14, 60)); return; }
+  const b = pickShell();
+  if (b >= 0) { focus = b; selected = -1; update(true); }
+});
+renderer.domElement.addEventListener("dblclick", e => {
+  const i = pick(e); if (i < 0) return;
+  let b = items[i][F.branch];
+  while (branches[b].parent !== focus && branches[b].parent >= 0) b = branches[b].parent;
+  if (b !== focus) { focus = b; update(true); }
+});
+let pending = null;
+renderer.domElement.addEventListener("pointermove", e => { pending = e; });
+renderer.domElement.addEventListener("pointerleave", () => { pending = null; $("tip").style.display = "none"; });
+function hover() {
+  if (!pending || !D) return; const e = pending; pending = null;
+  const i = pick(e), tip = $("tip");
+  if (i < 0) { tip.style.display = "none"; renderer.domElement.style.cursor = "default"; return; }
+  const it = items[i];
+  tip.innerHTML = `<b>${esc(it[F.name])}</b> · ${D.kinds[it[F.kind]]} · ${it[F.stars].toLocaleString()} ★`;
+  tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 12) + "px"; tip.style.display = "block";
+  renderer.domElement.style.cursor = "pointer";
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (flight) {
+    flight.t = Math.min(1, flight.t + 0.035); const k = 1 - Math.pow(1 - flight.t, 3);
+    camera.position.lerpVectors(flight.fromPos, flight.toPos, k); controls.target.lerpVectors(flight.fromT, flight.toT, k);
+    if (flight.t >= 1) flight = null;
+  }
+  controls.update(); hover(); renderer.render(scene, camera); labels();
+}
+
+// ---------- side panel ----------
 function crumbs() {
-  const el = document.getElementById("crumbs"); el.innerHTML = "";
-  focusPath.forEach((n, i) => {
-    if (i) el.insertAdjacentHTML("beforeend", '<span class="sep">›</span>');
-    const a = document.createElement(i === focusPath.length - 1 ? "span" : "a");
-    a.textContent = i === 0 ? "All" : n.label;
-    if (a.tagName === "A") a.onclick = () => { focusPath = focusPath.slice(0, i + 1); selected = null; writeHash(); render(); };
-    el.appendChild(a);
-  });
+  const path = []; let x = focus; while (x >= 0) { path.unshift(x); x = branches[x].parent; }
+  $("crumbs").innerHTML = path.map((b, k) => k === path.length - 1
+    ? `<span>${esc(k === 0 ? "All" : branches[b].label)}</span>`
+    : `<a data-b="${b}">${esc(k === 0 ? "All" : branches[b].label)}</a><span class="sep">›</span>`).join("");
+  $("crumbs").querySelectorAll("a").forEach(a => a.onclick = () => { focus = +a.dataset.b; selected = -1; update(true); });
 }
 
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-
-function side(focus, root) {
-  const el = document.getElementById("side");
-  if (selected) { el.innerHTML = card(byId.get(selected)); bindList(el); return; }
-  const items = root ? root.leaves().filter(d => d.data.item).map(d => d.data.item) : [];
-  const ranked = items.slice().sort((a, b) => (state.q ? matches(b) - matches(a) : 0) || b.weight - a.weight).slice(0, 25);
-  el.innerHTML = `<h2>${esc(focus === N.tree ? "The whole map" : focus.label)}</h2>
-    <div class="meta">${items.length} items here${focus.terms?.length ? " · " + focus.terms.map(esc).join(", ") : ""}</div>
+function side() {
+  const el = $("side");
+  if (selected >= 0) { el.innerHTML = card(selected); bind(el); return; }
+  const here = [];
+  for (let i = 0; i < items.length; i++) if (visible[i] && under(items[i][F.branch], focus) && (!hits || hits[i])) here.push(i);
+  here.sort((a, b) => items[b][F.weight] - items[a][F.weight]);
+  const kids = (children.get(focus) || []).slice().sort((a, b) => branches[b].size - branches[a].size);
+  const hex = c => "#" + (c ? c.getHexString() : "8da2ff");
+  el.innerHTML = `<h2>${esc(focus === 0 ? "The whole map" : branches[focus].label)}</h2>
+    <div class="meta">${here.length.toLocaleString()} items shown here${branches[focus].terms?.length ? " · " + branches[focus].terms.map(esc).join(", ") : ""}</div>
+    ${kids.length ? `<h3>Branches</h3><ul class="list">${kids.map(b => `<li data-b="${b}"><span class="dot" style="background:${hex(color[topOf[b]])}"></span>${esc(branches[b].label)} <span class="k">${branches[b].size.toLocaleString()}</span></li>`).join("")}</ul>` : ""}
     <h3>Heaviest here</h3>
-    ${ranked.length ? `<ol class="list">${ranked.map(it => `<li data-id="${esc(it.id)}">${esc(it.name)} <span class="k">${esc(it.kind)} · ${it.stars.toLocaleString()} ★</span></li>`).join("")}</ol>` : '<p class="empty">Nothing passes these filters.</p>'}
+    ${here.length ? `<ol class="list">${here.slice(0, 30).map(i => `<li data-i="${i}">${esc(items[i][F.name])} <span class="k">${D.kinds[items[i][F.kind]]} · ${items[i][F.stars].toLocaleString()} ★</span></li>`).join("")}</ol>` : '<p class="meta">Nothing passes these filters.</p>'}
     <h3>How to read it</h3>
-    <p class="meta">Each dot is a repo, skill or MCP server; its size is its weight (stars, stars gained per week, recent activity, forks, license). Circles are branches of related items. Click a branch to dive in, a dot to open its card.</p>`;
-  bindList(el);
+    <p class="hint">Each orb is a repo, an agent skill or an MCP server. Its size is its weight: stars, stars gained per week, recent activity, forks and license. Orbs close together are about the same thing; colors are the main branches. Drag to turn, scroll to zoom, click a faint bubble or a branch name to dive in, click an orb for its card, double click an orb to dive into its branch.</p>`;
+  bind(el);
 }
 
-function card(it) {
-  const s = it.signals || {};
-  const near = N.links.filter(l => l.source === it.id || l.target === it.id).slice(0, 6)
-    .map(l => ({ id: l.source === it.id ? l.target : l.source, because: l.because }));
-  const sig = (label, v, txt) => `<div class="sig"><span>${label}</span><div class="bar"><i style="width:${Math.round(v * 100)}%"></i></div><span>${txt}</span></div>`;
-  return `<h2><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.name)}</a></h2>
-    <div class="meta">${esc(it.kind)}${it.language ? " · " + esc(it.language) : ""}${it.license ? " · " + esc(it.license) : ""} · pushed ${esc((it.pushed||"").slice(0,10))}</div>
-    <p>${esc(it.card?.summary || it.description || "No description.")}</p>
-    ${it.card?.useful_for?.length ? `<h3>Useful for</h3>${it.card.useful_for.map(u => `<span class="pill">${esc(u)}</span>`).join("")}` : ""}
-    <h3>Weight ${it.weight.toFixed(2)}</h3>
-    ${sig("stars", s.stars, it.stars.toLocaleString())}
-    ${sig("momentum", s.momentum, "+" + Math.round(s.stars_per_week) + "/wk")}
-    ${sig("activity", s.activity, "")}
-    ${sig("forks", s.forks, (it.forks||0).toLocaleString())}
-    ${it.skills?.length ? `<h3>Skills inside</h3>${it.skills.slice(0, 8).map(p => `<span class="pill">${esc(p.replace(/\/?SKILL\.md$/, "") || "root")}</span>`).join("")}` : ""}
-    ${it.mcp_name ? `<h3>MCP registry</h3><span class="pill">${esc(it.mcp_name)}</span>` : ""}
-    ${it.topics?.length ? `<h3>Topics</h3>${it.topics.slice(0, 12).map(t => `<span class="pill">${esc(t)}</span>`).join("")}` : ""}
-    ${near.length ? `<h3>Close neighbours</h3><ol class="list">${near.map(n => `<li data-id="${esc(n.id)}">${esc(byId.get(n.id)?.name || n.id)} <span class="k">${esc(n.because.join(", "))}</span></li>`).join("")}</ol>` : ""}`;
+function card(i) {
+  const it = items[i];
+  const sig = (label, v, txt) => `<div class="sig"><span>${label}</span><div class="bar"><i style="width:${Math.round(Math.min(1, v) * 100)}%"></i></div><span>${txt}</span></div>`;
+  const stars = it[F.stars], spw = it[F.stars_per_week];
+  const path = []; let x = it[F.branch]; while (x > 0) { path.unshift(branches[x].label); x = branches[x].parent; }
+  return `<button id="back">Back to the list</button>
+    <h2 style="margin-top:10px"><a href="https://github.com/${esc(it[F.name])}" target="_blank" rel="noopener">${esc(it[F.name])}</a></h2>
+    <div class="meta">${D.kinds[it[F.kind]]}${it[F.language] ? " · " + esc(it[F.language]) : ""} · pushed ${it[F.idle_days] === 0 ? "today" : it[F.idle_days] + " days ago"}${it[F.open_license] ? " · open license" : ""}</div>
+    <p>${esc(it[F.summary] || "No description.")}</p>
+    ${it[F.useful_for]?.length ? `<h3>Useful for</h3>${it[F.useful_for].map(u => `<span class="pill">${esc(u)}</span>`).join("")}` : ""}
+    <h3>Weight ${it[F.weight].toFixed(2)}</h3>
+    ${sig("stars", Math.log10(1 + stars) / 5, stars.toLocaleString())}
+    ${sig("momentum", Math.log10(1 + spw) / 3, "+" + Math.round(spw) + "/wk")}
+    ${sig("activity", Math.exp(-it[F.idle_days] / 120), "")}
+    ${sig("forks", Math.log10(1 + it[F.forks]) / 4, it[F.forks].toLocaleString())}
+    ${it[F.skills]?.length ? `<h3>Skills inside</h3>${it[F.skills].map(p => `<span class="pill">${esc(p || "root")}</span>`).join("")}` : ""}
+    ${it[F.topics] ? `<h3>Topics</h3>${it[F.topics].split(" ").map(t => `<span class="pill">${esc(t)}</span>`).join("")}` : ""}
+    <h3>Branch</h3><p class="meta">${esc(path.join(" › ") || "All")}</p>
+    ${it[F.near]?.length ? `<h3>Close neighbours</h3><ol class="list">${it[F.near].map(j => `<li data-i="${j}">${esc(items[j][F.name])} <span class="k">${items[j][F.stars].toLocaleString()} ★</span></li>`).join("")}</ol>` : ""}`;
 }
 
-function bindList(el) { el.querySelectorAll("li[data-id]").forEach(li => li.onclick = () => { selected = li.dataset.id; render(); }); }
+function bind(el) {
+  el.querySelectorAll("li[data-i]").forEach(li => li.onclick = () => {
+    const i = +li.dataset.i; selected = i;
+    if (!under(items[i][F.branch], focus)) focus = 0;
+    update(false); flyTo([items[i][F.x], items[i][F.y], items[i][F.z]], Math.max(radiusOf(i) * 14, 60));
+  });
+  el.querySelectorAll("li[data-b]").forEach(li => li.onclick = () => { focus = +li.dataset.b; selected = -1; update(true); });
+  const back = el.querySelector("#back"); if (back) back.onclick = () => { selected = -1; update(false); };
+}
 
-function writeHash() { try { history.replaceState(null, "", "#" + focusPath.slice(1).map(n => n.id).join("/")); } catch (e) {} }
+// ---------- url and controls ----------
+function writeHash() {
+  const parts = [branches[focus].id]; if (selected >= 0) parts.push(items[selected][F.name]);
+  try { history.replaceState(null, "", "#" + parts.join("|")); } catch (e) {}
+}
 function readHash() {
-  const ids = location.hash.slice(1).split("/").filter(Boolean);
-  let node = N.tree; const path = [node];
-  for (const id of ids) { node = (node.children || []).find(c => c.id === id); if (!node) break; path.push(node); }
-  focusPath = path;
+  const [bid, name] = decodeURIComponent(location.hash.slice(1)).split("|");
+  const bi = branches.findIndex(b => b.id === bid); if (bi >= 0) focus = bi;
+  if (name) { const ii = items.findIndex(it => it[F.name] === name); if (ii >= 0) selected = ii; }
 }
 
-document.getElementById("q").oninput = e => { state.q = e.target.value.trim(); render(); };
-document.querySelectorAll(".kind").forEach(cb => cb.onchange = () => { cb.checked ? state.kinds.add(cb.value) : state.kinds.delete(cb.value); render(); });
-document.getElementById("stars").oninput = e => { state.stars = +e.target.value; document.getElementById("starsv").textContent = (Math.round(Math.pow(10, state.stars)) - 1).toLocaleString(); render(); };
-document.getElementById("fresh").onchange = e => { state.fresh = +e.target.value; render(); };
-document.getElementById("lic").onchange = e => { state.lic = e.target.checked; render(); };
-document.getElementById("theme").onclick = () => {
-  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  r.dataset.theme = dark ? "light" : "dark"; render();
-};
-let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => N && render(), 150); });
+let qt; $("q").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); update(false); }, 200); };
+document.querySelectorAll(".kind").forEach(cb => cb.onchange = () => { cb.checked ? S.kinds.add(+cb.value) : S.kinds.delete(+cb.value); update(false); });
+$("stars").oninput = e => { S.stars = +e.target.value; $("starsv").textContent = (Math.round(Math.pow(10, S.stars)) - 1).toLocaleString(); };
+$("stars").onchange = () => update(false);
+$("fresh").onchange = e => { S.fresh = +e.target.value; update(false); };
+$("lic").onchange = e => { S.lic = e.target.checked; update(false); };
+$("spin").onclick = () => { controls.autoRotate = !controls.autoRotate; $("spin").textContent = controls.autoRotate ? "pause" : "spin"; };
 </script>
 </body>
 </html>

@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reponebula.build import build, site_view, update_history  # noqa: E402
+from reponebula.build import build, update_history  # noqa: E402
+from reponebula.collect import carry_over, star_bands  # noqa: E402
+from reponebula.layout import site_data  # noqa: E402
 from reponebula.collect import merge  # noqa: E402
 from reponebula.dive import dive  # noqa: E402
 from reponebula.mcp_server import handle  # noqa: E402
@@ -44,6 +46,23 @@ class TestWeight(unittest.TestCase):
         idle = signals({"pushed": "2025-11-27T00:00:00Z"}, now=NOW)["activity"]
         self.assertGreater(fresh, 0.95)
         self.assertLess(idle, 0.1)
+
+
+class TestCollect(unittest.TestCase):
+    def test_star_bands_cover_everything_from_the_floor(self):
+        self.assertEqual(star_bands(20), ["20..49", "50..149", "150..499", "500..1999", "2000..9999", ">=10000"])
+        self.assertEqual(star_bands(30000), [">=30000"])
+
+    def test_carry_over_keeps_recent_items_only(self):
+        store = {"a/new": {"id": "a/new"}}
+        prev = [{"id": "a/new", "last_seen": "2026-11-01T00:00:00+00:00", "old": True},
+                {"id": "a/recent", "last_seen": "2026-11-20T00:00:00+00:00"},
+                {"id": "a/stale", "last_seen": "2026-10-01T00:00:00+00:00"},
+                {"id": "a/unknown"}]
+        carry_over(store, prev, 30, NOW)
+        self.assertEqual(sorted(store), ["a/new", "a/recent", "a/unknown"])  # unknown age: kept, stamped now
+        self.assertTrue(store["a/unknown"]["last_seen"].startswith("2026-11-28"))
+        self.assertNotIn("old", store["a/new"])
 
 
 class TestMerge(unittest.TestCase):
@@ -90,10 +109,17 @@ class TestNebula(unittest.TestCase):
         self.assertTrue(self.n["links"])
         self.assertTrue(all(l["because"] for l in self.n["links"]))
 
-    def test_site_view_is_lighter(self):
-        v = site_view(self.n)
-        self.assertNotIn("vector", v["items"][0])
-        self.assertNotIn("centroid", v["tree"])
+    def test_site_data_places_every_item_inside_its_branch(self):
+        d = site_data(self.n, "2026-11-28T00:00:00+00:00")
+        self.assertEqual(len(d["items"]), len(ITEMS))
+        self.assertEqual(len(d["fields"]), len(d["items"][0]))
+        for row in d["items"]:
+            b = d["branches"][row[4]]
+            dist = sum((row[5 + k] - b["c"][k]) ** 2 for k in range(3)) ** 0.5
+            self.assertLessEqual(dist, b["r"] + 1e-6)
+        self.assertEqual(d["branches"][0]["parent"], -1)
+        positions = {tuple(r[5:8]) for r in d["items"]}
+        self.assertEqual(len(positions), len(ITEMS))
 
     def test_history_keeps_weekly_snapshot(self):
         h = update_history({}, ITEMS, NOW)
@@ -136,7 +162,8 @@ class TestCli(unittest.TestCase):
                                             capture_output=True, text=True, env={"PYTHONPATH": str(ROOT)})
             r = run("build")
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertTrue((tmp / "site/nebula.json").exists())
+            self.assertTrue((tmp / "site/nebula-3d.json").exists())
+            self.assertTrue((tmp / "site/nebula.json.gz").exists())
             r = run("dive", "android automation", "--top", "2")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("1. ", r.stdout)

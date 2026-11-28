@@ -8,7 +8,11 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .build import build, site_view, update_history, write_json
+import gzip
+import urllib.request
+
+from .build import build, update_history, write_json
+from .layout import site_data
 from .dive import dive
 from .enrich import apply_cache
 from .picks import picks_markdown
@@ -39,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--limit", type=int, help="describe at most N items this run")
     e.add_argument("--model", help="override [enrich] model from the config")
     sub.add_parser("mcp", help="serve the map to an AI assistant over MCP (stdio)")
+    f = sub.add_parser("fetch", help="download the latest published map into the data folder")
+    f.add_argument("--url", help="base URL of a published map (default: [site] url in the config)")
     a = ap.parse_args(argv)
 
     config = tomllib.loads(a.config.read_text()) if a.config.exists() else {}
@@ -47,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "collect":
         from .collect import collect
-        items = collect(config)
+        items = collect(config, _load(items_path, []))
         write_json(items_path, items)
         print(f"{len(items)} items written to {items_path}")
     elif a.cmd == "build":
@@ -64,7 +70,11 @@ def main(argv: list[str] | None = None) -> int:
         nebula = build(items, history, now, config.get("tree"))
         apply_cache(nebula, cards)
         write_json(nebula_path, nebula)
-        write_json(Path(config.get("site", {}).get("dir", "site")) / "nebula.json", site_view(nebula))
+        site = Path(config.get("site", {}).get("dir", "site"))
+        site.mkdir(parents=True, exist_ok=True)
+        (site / "nebula-3d.json").write_text(json.dumps(site_data(nebula), separators=(",", ":"), ensure_ascii=False))
+        with gzip.open(site / "nebula.json.gz", "wt", encoding="utf-8") as fh:
+            json.dump(nebula, fh, separators=(",", ":"), ensure_ascii=False)
         write_json(a.data / "history.json", update_history(history, items, now))
         c = nebula["counts"]
         print(f"nebula: {c['repo']} repos, {c['skill']} skills, {c['mcp']} MCP servers, {len(nebula['links'])} links")
@@ -94,16 +104,27 @@ def main(argv: list[str] | None = None) -> int:
         usage = enrich(nebula, a.data / "cards.json", model, a.limit)
         print(json.dumps({"model": model, **usage}))
         print("run `reponebula build` to fold the cards into the map")
+    elif a.cmd == "fetch":
+        base = (a.url or config.get("site", {}).get("url") or DEFAULT_URL).rstrip("/") + "/"
+        req = urllib.request.Request(base + "nebula.json.gz", headers={"User-Agent": "reponebula"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read()
+        nebula = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+        write_json(nebula_path, nebula)
+        print(f"{len(nebula['items'])} items, built {nebula['built']}, saved to {nebula_path}")
     elif a.cmd == "mcp":
         from .mcp_server import serve
         serve(nebula_path)
     return 0
 
 
+DEFAULT_URL = "https://pierridotite.github.io/reponebula/"
+
+
 def _need_nebula(path: Path) -> dict:
     nebula = _load(path)
     if nebula is None:
-        sys.exit(f"{path} not found: run `reponebula build` first")
+        sys.exit(f"{path} not found: run `reponebula fetch` (published map) or `reponebula build` first")
     return nebula
 
 

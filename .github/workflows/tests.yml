@@ -19,9 +19,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      - name: The map in the repo still builds
-        if: hashFiles('data/items.json') != ''
+      - name: Build and query the test map from the command line
         run: |
-          mkdir -p "$RUNNER_TEMP/data" && cp data/items.json "$RUNNER_TEMP/data/items.json"
-          python -m reponebula --data "$RUNNER_TEMP/data" build
-          python -m reponebula --data "$RUNNER_TEMP/data" dive "android automation" --top 3
+          mkdir -p "$RUNNER_TEMP/m/data" && cp tests/fixtures/items.json "$RUNNER_TEMP/m/data/items.json"
+          cd "$RUNNER_TEMP/m"
+          PYTHONPATH="$GITHUB_WORKSPACE" python -m reponebula build
+          PYTHONPATH="$GITHUB_WORKSPACE" python -m reponebula dive "android automation" --top 3

@@ -35,7 +35,7 @@ def build(items: list[dict], history: dict | None = None, now: datetime | None =
     vocab = Vocab(docs)
     vectors = [vocab.vector(d) for d in docs]
     for it, v in zip(items, vectors):
-        it["vector"] = {t: round(x, 4) for t, x in sorted(v.items(), key=lambda p: -p[1])[:30]}
+        it["vector"] = {t: round(x, 4) for t, x in sorted(v.items(), key=lambda p: -p[1])[:20]}
     tree = build_tree(items, vectors, **(tree_opts or {}))
     links = neighbours(items, vectors)
     return {
@@ -57,20 +57,6 @@ def update_history(history: dict, items: list[dict], now: datetime) -> dict:
         if not prev or (now - datetime.fromisoformat(prev["seen"])).days >= 6:
             out[it["id"]] = {"stars": it.get("stars", 0), "seen": now.isoformat(timespec="seconds")}
     return out
-
-
-def site_view(nebula: dict) -> dict:
-    """Lighter copy for the web page: no vectors, no idf, shorter centroids."""
-    def strip(node):
-        n = {k: v for k, v in node.items() if k not in ("centroid", "children")}
-        if "children" in node:
-            n["children"] = [strip(c) for c in node["children"]]
-        return n
-    keep = ("id", "name", "url", "kind", "description", "topics", "language", "stars", "forks",
-            "license", "created", "pushed", "weight", "signals", "themes", "skills", "mcp_name", "card")
-    return {"version": nebula["version"], "built": nebula["built"], "counts": nebula["counts"],
-            "items": [{k: it[k] for k in keep if k in it} for it in nebula["items"]],
-            "tree": strip(nebula["tree"]), "links": nebula["links"]}
 
 
 def write_json(path: Path, data) -> None:

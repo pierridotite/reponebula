@@ -3,3 +3,7 @@ __pycache__/
 build/
 dist/
 .venv/
+data/
+site/nebula-3d.json
+site/nebula.json.gz
+site/nebula.json
