@@ -136,6 +136,10 @@ python -m unittest discover -s tests -v
 
 No dependency outside the Python standard library (3.11 or newer). The page uses three.js from a CDN.
 
+## Contributing
+
+Issues marked [good first issue](https://github.com/pierridotite/reponebula/labels/good%20first%20issue) are small and testable offline. [CONTRIBUTING.md](CONTRIBUTING.md) says where each part lives.
+
 ## License
 
 Apache 2.0. See [LICENSE](LICENSE).
