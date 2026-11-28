@@ -39,6 +39,7 @@ reponebula fetch                     # download the latest published map
 
 reponebula dive "record and replay GUI tests from traces"
 reponebula dive "android device control" --kind mcp --min-stars 100
+reponebula dive "android device control" --markdown
 reponebula dive "awesome lists for mobile testing"   # lists only come back when asked
 reponebula picks profiles/ecr.toml   # in a clone of this repo: writes picks/ecr.md
 ```

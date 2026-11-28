@@ -4,6 +4,15 @@ from __future__ import annotations
 from .dive import dive
 
 
+def format_markdown_table(picks: list[dict]) -> str:
+    if not picks:
+        return "Nothing on the map fits yet."
+    lines = ["| Pick | Kind | Stars | Why |", "| --- | --- | ---: | --- |"]
+    for x in picks:
+        lines.append(f"| [{x['name']}]({x['url']}) | {x['kind']} | {x['stars']:,} | {x['why']} |")
+    return "\n".join(lines)
+
+
 def picks_markdown(nebula: dict, profile: dict) -> str:
     p = profile["project"]
     lines = [f"# Picks for {p['name']}", "",
@@ -21,11 +30,5 @@ def picks_markdown(nebula: dict, profile: dict) -> str:
         lines += [f"## {need['name']}", "", f"Asked: \"{need['ask']}\"", ""]
         if result["paths"]:
             lines += ["Branches visited: " + "; ".join(f"`{x}`" for x in result["paths"][:3]), ""]
-        if not chosen:
-            lines += ["Nothing on the map fits yet.", ""]
-            continue
-        lines += ["| Pick | Kind | Stars | Why |", "| --- | --- | ---: | --- |"]
-        for x in chosen:
-            lines.append(f"| [{x['name']}]({x['url']}) | {x['kind']} | {x['stars']:,} | {x['why']} |")
-        lines.append("")
+        lines += [format_markdown_table(chosen), ""]
     return "\n".join(lines)
