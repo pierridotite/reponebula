@@ -1,4 +1,4 @@
-"""A tiny MCP server over stdio, no dependency. Tools: dive, branches, item.
+"""A tiny MCP server over stdio, no dependency. Tools: plan, dive, branches, item; prompt: plan_project.
 
 Add it to Claude Code with:
     claude mcp add reponebula -- python -m reponebula --data /path/to/data mcp
@@ -11,8 +11,30 @@ from pathlib import Path
 
 from . import __version__
 from .dive import dive
+from .plan import PLAN_PROMPT, plan
 
 TOOLS = [
+    {
+        "name": "plan",
+        "description": "Candidate tools for a whole project. Give the project and the needs you split it into "
+                       "(direct ones and indirect ones like testing, deployment, docs, monitoring); returns, per "
+                       "need, the best weighted repos, agent skills and MCP servers with the reason for each, each "
+                       "tool listed once. Then pick and explain the ones that fit the project.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project": {"type": "string", "description": "What the project is, in a few sentences"},
+                "needs": {"type": "array", "description": "Needs to search for; generic ones are used when omitted",
+                          "items": {"type": "object", "properties": {
+                              "name": {"type": "string"}, "ask": {"type": "string"},
+                              "kinds": {"type": "array", "items": {"enum": ["repo", "skill", "mcp", "list"]}}},
+                              "required": ["name"]}},
+                "per_need": {"type": "integer", "minimum": 1, "maximum": 10},
+                "min_stars": {"type": "integer", "minimum": 0},
+            },
+            "required": ["project"],
+        },
+    },
     {
         "name": "dive",
         "description": "Find repos, agent skills or MCP servers for a need. Dives the map branch by branch "
@@ -52,7 +74,13 @@ def _find(node, nid):
     return None
 
 
+PROMPTS = [{"name": "plan_project", "description": "Choose open-source tools for a project and explain why",
+            "arguments": [{"name": "project", "description": "What the project is", "required": True}]}]
+
+
 def call(nebula: dict, name: str, args: dict):
+    if name == "plan":
+        return plan(nebula, args["project"], args.get("needs"), args.get("per_need", 5), args.get("min_stars", 0))
     if name == "dive":
         kinds = set(args["kinds"]) if args.get("kinds") else None
         return dive(nebula, args["request"], args.get("top", 8), kinds, args.get("min_stars", 0))
@@ -77,10 +105,19 @@ def handle(nebula: dict, msg: dict):
     method, mid = msg.get("method"), msg.get("id")
     if method == "initialize":
         result = {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
-                  "capabilities": {"tools": {}},
+                  "capabilities": {"tools": {}, "prompts": {}},
                   "serverInfo": {"name": "reponebula", "version": __version__}}
     elif method == "tools/list":
         result = {"tools": TOOLS}
+    elif method == "prompts/list":
+        result = {"prompts": PROMPTS}
+    elif method == "prompts/get":
+        p = msg.get("params", {})
+        if p.get("name") != "plan_project":
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": "unknown prompt"}}
+        text = PLAN_PROMPT.format(project=(p.get("arguments") or {}).get("project", "(describe the project)"))
+        result = {"description": PROMPTS[0]["description"],
+                  "messages": [{"role": "user", "content": {"type": "text", "text": text}}]}
     elif method == "tools/call":
         p = msg.get("params", {})
         try:

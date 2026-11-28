@@ -138,7 +138,7 @@ class TestNebula(unittest.TestCase):
         init = handle(self.n, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
         self.assertEqual(init["result"]["serverInfo"]["name"], "reponebula")
         tools = handle(self.n, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual({t["name"] for t in tools["result"]["tools"]}, {"dive", "branches", "item"})
+        self.assertEqual({t["name"] for t in tools["result"]["tools"]}, {"plan", "dive", "branches", "item"})
         out = handle(self.n, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                               "params": {"name": "dive", "arguments": {"request": "browser automation"}}})
         self.assertIn("picks", json.loads(out["result"]["content"][0]["text"]))
@@ -218,6 +218,31 @@ class TestEnrich(unittest.TestCase):
             self.assertNotIn("fallbacks", fake.kwargs[0])
             est = E.estimate(n, Path(tmp) / "cards.json", "claude-haiku-5-5")
             self.assertEqual(est["cards_to_write"], 0)
+
+
+class TestPlan(unittest.TestCase):
+    def test_plan_groups_needs_and_lists_each_tool_once(self):
+        from reponebula.plan import plan, plan_markdown
+        n = build(ITEMS, now=NOW, tree_opts={"leaf_max": 4})
+        res = plan(n, "an app tested on android phones", [{"name": "Phones", "ask": "android automation"},
+                                                           {"name": "Tests", "ask": "llm testing agent"}], per_need=3)
+        self.assertEqual([g["need"] for g in res["needs"]], ["Phones", "Tests"])
+        ids = [c["id"] for g in res["needs"] for c in g["candidates"]]
+        self.assertTrue(ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("## Phones", plan_markdown(res))
+        self.assertGreater(len(plan(n, "android testing")["needs"]), 5)  # generic needs when none given
+
+    def test_mcp_plan_tool_and_prompt(self):
+        n = build(ITEMS, now=NOW, tree_opts={"leaf_max": 4})
+        out = handle(n, {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                         "params": {"name": "plan", "arguments": {"project": "browser automation app"}}})
+        self.assertIn("needs", json.loads(out["result"]["content"][0]["text"]))
+        prompts = handle(n, {"jsonrpc": "2.0", "id": 2, "method": "prompts/list"})
+        self.assertEqual(prompts["result"]["prompts"][0]["name"], "plan_project")
+        got = handle(n, {"jsonrpc": "2.0", "id": 3, "method": "prompts/get",
+                         "params": {"name": "plan_project", "arguments": {"project": "my game"}}})
+        self.assertIn("my game", got["result"]["messages"][0]["content"]["text"])
 
 
 class TestCli(unittest.TestCase):

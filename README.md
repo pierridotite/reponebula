@@ -40,6 +40,7 @@ reponebula fetch                     # download the latest published map
 reponebula dive "record and replay GUI tests from traces"
 reponebula dive "android device control" --kind mcp --min-stars 100
 reponebula dive "awesome lists for mobile testing"   # lists only come back when asked
+reponebula plan "a mobile app tested by AI agents" --need "android control" --need "test reports"
 reponebula picks profiles/ecr.toml   # in a clone of this repo: writes picks/ecr.md
 ```
 
@@ -54,14 +55,14 @@ branch: All > android / automation > test / testing > replay / record
 
 ### From your AI assistant
 
-The MCP server has three tools: `dive` (ask for a need), `branches` (browse the tree by hand) and `item` (everything about one repo, with its neighbours).
+The MCP server has four tools: `plan` (candidates for a whole project, one search per need, each tool listed once), `dive` (one need), `branches` (browse the tree by hand) and `item` (everything about one repo, with its neighbours). It also ships a `plan_project` prompt that tells your assistant how to split a project into needs, including indirect ones like testing, deployment or docs, and how to write the summary: which tools, why each fits your project, and what was left out. Your assistant does the thinking, so the map itself stays free.
 
 ```bash
 reponebula --data ~/.reponebula fetch
 claude mcp add reponebula -- python -m reponebula --data ~/.reponebula mcp
 ```
 
-Then ask Claude things like "use reponebula to find a skill for writing LaTeX papers".
+Then ask Claude things like "use reponebula to find a skill for writing LaTeX papers", or "use reponebula to plan the tools for my project" in a project folder.
 
 ### Picks for a project
 

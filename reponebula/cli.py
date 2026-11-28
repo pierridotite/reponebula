@@ -38,6 +38,11 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--kind", action="append", choices=["repo", "skill", "mcp", "list"])
     d.add_argument("--min-stars", type=int, default=0)
     d.add_argument("--json", action="store_true")
+    pl = sub.add_parser("plan", help="candidates for a whole project, one dive per need")
+    pl.add_argument("project")
+    pl.add_argument("--need", action="append", help="a need to search for (repeat); generic needs when omitted")
+    pl.add_argument("--per-need", type=int, default=5)
+    pl.add_argument("--json", action="store_true")
     p = sub.add_parser("picks", help="write picks.md for each project profile")
     p.add_argument("profiles", nargs="*", type=Path)
     p.add_argument("--out", default="picks", type=Path)
@@ -99,6 +104,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"branch: {path}")
             for i, x in enumerate(res["picks"], 1):
                 print(f"{i}. {x['name']}  [{x['kind']}]  {x['url']}\n   {x['why']}\n   {x['summary'][:140]}")
+    elif a.cmd == "plan":
+        from .plan import plan, plan_markdown
+        res = plan(_need_nebula(nebula_path), a.project, a.need, a.per_need)
+        print(json.dumps(res, indent=1) if a.json else plan_markdown(res))
     elif a.cmd == "picks":
         nebula = _need_nebula(nebula_path)
         profiles = a.profiles or sorted(Path("profiles").glob("*.toml"))
