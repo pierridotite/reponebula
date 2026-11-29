@@ -30,10 +30,27 @@ def is_list(it: dict) -> bool:
     return bool(topics & LIST_TOPICS) or any(p in desc for p in LIST_PHRASES)
 
 
+MCP_TOPICS = {"mcp-server", "mcp-servers", "model-context-protocol-server", "mcp-tools"}
+MCP_PHRASES = ("mcp server", "model context protocol server", "mcp-server")
+
+
+def is_mcp(it: dict) -> bool:
+    """Repos that are MCP servers, even when they are not in the official registry."""
+    if it["kind"] != "repo":
+        return False
+    name = it["name"].split("/")[-1].lower()
+    desc = (it.get("description") or "").lower()
+    if "client" in desc.split(".")[0] and "server" not in desc:
+        return False
+    parts = name.replace("_", "-").split("-")
+    return (bool(set(it.get("topics", [])) & MCP_TOPICS) or "mcp" in parts
+            or any(p in desc for p in MCP_PHRASES))
+
+
 def item_text(it: dict) -> str:
-    name = it["name"].split("/")[-1]
+    owner, name = it["name"].split("/")[0], it["name"].split("/")[-1]
     card = it.get("card") or {}
-    parts = [name, name, it.get("description", ""), " ".join(it.get("topics", [])) * 2,
+    parts = [owner, name, name, it.get("description", ""), " ".join(it.get("topics", [])) * 2,
              it.get("language") or "", " ".join(it.get("themes", [])), it.get("mcp_name") or "",
              card.get("summary", ""), " ".join(card.get("useful_for", [])), card.get("category", "")]
     if it.get("skills"):
@@ -49,6 +66,8 @@ def build(items: list[dict], history: dict | None = None, now: datetime | None =
     for it in items:
         if it["kind"] != "mcp" and is_list(it):
             it["kind"] = "list"
+        elif is_mcp(it):
+            it["kind"] = "mcp"
         it["signals"] = signals(it, history.get(it["id"]), now)
         it["weight"] = weight(it["signals"])
     docs = [tokens(item_text(it)) for it in items]

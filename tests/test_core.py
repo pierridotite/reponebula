@@ -286,3 +286,13 @@ def test_synonyms_pull_in_related_words():
     q = expand(v, ["k8s"])
     assert q["k8s"] > q["kubernetes"] > 0
     assert expand(v, ["video"]) == v.vector(["video"])  # no synonym in the corpus: unchanged
+
+
+def test_mcp_servers_outside_the_registry():
+    from reponebula.build import is_mcp
+    base = {"kind": "repo", "topics": [], "description": ""}
+    assert is_mcp(dict(base, name="a/github-mcp"))
+    assert is_mcp(dict(base, name="a/tool", topics=["mcp-server"]))
+    assert is_mcp(dict(base, name="a/tool", description="An MCP server for Jira"))
+    assert not is_mcp(dict(base, name="a/mcpclient-ui", description="A desktop MCP client"))
+    assert not is_mcp(dict(base, name="a/tool", kind="skill", topics=["mcp-server"]))
