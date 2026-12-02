@@ -1,6 +1,6 @@
 # Picks for explore-compile-replay
 
-Built 2026-11-28 from 30000 items (28828 repos, 1076 skills, 96 MCP servers).
+Built 2026-12-02 from 30000 items (24862 repos, 1037 skills, 3354 MCP servers).
 
 ECR: an AI agent explores an app once, its path is compiled into a plain trace, and the trace is replayed for free on every change.
 
@@ -8,47 +8,55 @@ ECR: an AI agent explores an app once, its path is compiled into a plain trace, 
 
 Asked: "record and replay GUI tests from traces, deterministic replay"
 
-Branches visited: `All > testing / computer > test / automation > replay / record > record / vcr > vcr / http`; `All > testing / computer > test / automation > replay / record > record / vcr > recorder / debugger > debugger / devframe`
+Branches visited: `All > android / latex > mobile / ios > appium / test > flutter / test`; `All > android / latex > mobile / ios > appium / test > testing / test > test / e2e`; `All > android / latex > mobile / ios > appium / test > test / selenium > cucumber / webdriverio`
 
 | Pick | Kind | Stars | Why |
 | --- | --- | ---: | --- |
-| [vcr/vcr](https://github.com/vcr/vcr) | repo | 6,079 | matches replay, record, test; 6,079 stars; +7 stars/week |
+| [harrylettering/claude-trace-replay](https://github.com/harrylettering/claude-trace-replay) | repo | 265 | matches trace, replay; 265 stars |
+| [vcr/vcr](https://github.com/vcr/vcr) | repo | 6,079 | matches replay, record, test; 6,079 stars |
+| [e2e-inc/e2e](https://github.com/e2e-inc/e2e) | repo | 14,552 | matches e2e, test, qa; 14,552 stars; +152 stars/week |
 | [dnaeon/go-vcr](https://github.com/dnaeon/go-vcr) | repo | 1,400 | matches replay, record, deterministic; 1,400 stars |
-| [rrweb-io/rrweb](https://github.com/rrweb-io/rrweb) | repo | 20,514 | matches replay, record; 20,514 stars; +48 stars/week |
-| [beeware/cricket](https://github.com/beeware/cricket) | repo | 227 | matches replay, record, gui; 227 stars |
-| [php-vcr/php-vcr](https://github.com/php-vcr/php-vcr) | repo | 1,219 | matches replay, test, deterministic; 1,219 stars |
-| [Optibus/playback](https://github.com/Optibus/playback) | repo | 107 | matches replay, record; 107 stars |
+| [pywinauto/pywinauto](https://github.com/pywinauto/pywinauto) | repo | 6,481 | matches gui, replay, test; 6,481 stars; +11 stars/week |
+| [beuaaa/pywinauto_recorder](https://github.com/beuaaa/pywinauto_recorder) | repo | 199 | matches replay, gui, record; 199 stars |
 
 ## Android drivers for the replayer
 
 Asked: "android ui automation adb driver accessibility tree"
 
-Branches visited: `All > remote / android > android / adb > adb / mobile > mobile / device > ladb / testing`; `All > remote / android > android / adb > adb / mobile > mobile / adbutil > adbutil / kotlin > kotlin / device`; `All > remote / android > android / adb > adb / mobile > mobile / device > forensic / device > automation / nico`
+Branches visited: `All > android / latex > adb / mobile > usb / window`; `All > android / latex > adb / mobile > mobile / root > logcat / debugging`; `All > android / latex > adb / mobile > fastboot / scrcpy > scrcpy / mobile`
 
 | Pick | Kind | Stars | Why |
 | --- | --- | ---: | --- |
-| [mzlogin/awesome-adb](https://github.com/mzlogin/awesome-adb) | repo | 12,562 | matches adb, android; 12,562 stars; +23 stars/week |
-| [mikechambers/adb-mcp](https://github.com/mikechambers/adb-mcp) | repo | 754 | matches adb, android; 754 stars; +8 stars/week |
-| [cocool97/adb_client](https://github.com/cocool97/adb_client) | repo | 407 | matches adb, android; 407 stars |
-| [robbin/android-adb-control](https://github.com/robbin/android-adb-control) | skill | 100 | matches adb, android; 100 stars; +14 stars/week |
-| [mouldybread/adb-auto-enable](https://github.com/mouldybread/adb-auto-enable) | repo | 350 | matches adb, android, automation; 350 stars; +6 stars/week |
+| [alipay/SoloPi](https://github.com/alipay/SoloPi) | repo | 6,782 | matches ui, android, automation; 6,782 stars; +224 stars/week |
+| [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop) | skill | 27,675 | matches accessibility, automation; 27,675 stars; +986 stars/week |
+| [appium/appium-uiautomator2-driver](https://github.com/appium/appium-uiautomator2-driver) | repo | 900 | matches driver, android, ui; 900 stars |
+| [Alex4SSB/ADB-Explorer](https://github.com/Alex4SSB/ADB-Explorer) | repo | 1,046 | matches adb, ui, android; 1,046 stars; +6 stars/week |
+| [Core-Mate/OpenGUI](https://github.com/Core-Mate/OpenGUI) | repo | 1,823 | matches accessibility, android, automation; 1,823 stars; +6 stars/week |
 
 ## Agent skills for the paper
 
 Asked: "academic paper writing research latex"
 
-Branches visited: `All > remote / android > latex / writing > research / writing > paper / writing > writing / literature`; `All > remote / android > latex / writing > writing / research > research / python > texlab / nvim > handcalc / texnique`; `All > remote / android > latex / writing > writing / research > research / python > document / parser > parser / typescript`
+Branches visited: `All > android / latex > research / writing > academic / writing`; `All > android / latex > research / writing > writing / paper > arxiv / paper`; `All > android / latex > research / writing > writing / paper > overleaf / latex`
 
 | Pick | Kind | Stars | Why |
 | --- | --- | ---: | --- |
-| [BoHeFan/academic-paper-writer-pro-2](https://github.com/BoHeFan/academic-paper-writer-pro-2) | skill | 48 | matches academic, paper, latex; 48 stars |
+| [cLin-c/paper-skill](https://github.com/cLin-c/paper-skill) | skill | 153 | matches paper, academic, writing; 153 stars |
+| [TFboy1/academic-paper-writer](https://github.com/TFboy1/academic-paper-writer) | skill | 253 | matches academic, paper, writing; 253 stars |
+| [alfonso0512/research-writing-skill](https://github.com/alfonso0512/research-writing-skill) | skill | 577 | matches writing, paper, research; 577 stars |
+| [Spark-To-Paper-Skills/paperjury](https://github.com/Spark-To-Paper-Skills/paperjury) | skill | 1,243 | matches paper, latex, writing; 1,243 stars |
+| [BoHeFan/academic-paper-writer-pro-2](https://github.com/BoHeFan/academic-paper-writer-pro-2) | skill | 49 | matches academic, paper, latex; 49 stars |
 
 ## MCP servers an agent could explore with
 
 Asked: "mobile android browser automation"
 
-Branches visited: `All > testing / computer > browser / computer > automation / computer > computer / ai > playwright / ai > ai / rpa`; `All > remote / android > android / mobile > mobile / emulator > automation / kotlin > java / application > application / reverse`; `All > remote / android > android / mobile > mobile / emulator > automation / kotlin > kotlin / application > application / autojs6`
+Branches visited: `All > android / latex > adb / mobile > usb / window`; `All > android / latex > mobile / ios > kotlin / phone > phone / automation`; `All > android / latex > adb / mobile > mobile / root > logcat / debugging`
 
 | Pick | Kind | Stars | Why |
 | --- | --- | ---: | --- |
-| [browser-use/browser-use](https://github.com/browser-use/browser-use) | mcp | 122,270 | matches browser, automation; 122,270 stars; +1129 stars/week |
+| [mobile-next/mobile-mcp](https://github.com/mobile-next/mobile-mcp) | mcp | 11,038 | matches mobile, android, automation; 11,038 stars; +160 stars/week |
+| [browser-use/browser-use](https://github.com/browser-use/browser-use) | mcp | 122,511 | matches browser, automation, playwright; 122,511 stars; +514 stars/week |
+| [CursorTouch/Android-MCP](https://github.com/CursorTouch/Android-MCP) | mcp | 941 | matches android, automation, mobile; 941 stars |
+| [phone-harness/mcp](https://github.com/phone-harness/mcp) | mcp | 853 | matches android, mobile, automation; 853 stars; +17 stars/week |
+| [droiddesk-cloudphone/android-phone-mcp](https://github.com/droiddesk-cloudphone/android-phone-mcp) | mcp | 48 | matches android, mobile, automation; 48 stars; +45 stars/week |
