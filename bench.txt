@@ -1,0 +1,29 @@
+26 of 26 cases scored (others have no expected item on the map)
+hit@5 85%   MRR 0.64
+
+   #1  control an android phone from an agent over adb
+   #3  mobile ui test automation framework
+   #1  let an agent drive a web browser
+   #1  playwright mcp server
+   #1  debug a web page with chrome devtools from a coding agent
+ miss  computer use agent for the linux desktop   got: vercel-labs/agent-desktop, kortix-ai/agent-computer-use, amontlabs/lcu
+ miss  parse screenshots into ui elements for a vision agent   got: oil-oil/oil-ui, thesysdev/openui, nextlevelbuilder/ui-ux-pro-max-skill
+   #4  record http traffic and replay it in tests
+   #2  record desktop gui actions and replay them
+   #2  search arxiv papers from claude
+   #1  write a latex paper
+   #1  make slides for an academic talk
+ miss  translate scientific pdf documents   got: paddlepaddle/paddleocr, opendatalab/mineru, deusyu/translate-book
+   #2  skills for an obsidian vault
+   #1  security audit skill for code review
+   #4  fuzz llm prompts for injection
+   #1  make videos programmatically with react
+   #1  app store screenshots
+   #2  up to date library documentation for coding agents
+   #2  github mcp server for issues and pull requests
+   #1  official collection of agent skills from anthropic
+   #1  awesome lists of claude code skills
+   #1  k8s cluster operations from claude code
+   #1  headless chrome automation for an agent
+   #4  generate keynote decks from markdown
+ miss  transcribe audio with an agent   got: leonxlnx/earshot, paperclipai/paperclip, rapidaai/voice-ai
