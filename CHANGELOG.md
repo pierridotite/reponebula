@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A new theme, security tools (LLM and agent security, prompt injection, red teaming, guardrails, sandboxes, scanners), so those repos are collected on the next run.
 - MCP servers outside the official registry: a repo is filed as an MCP server when its name has "mcp" as a word, it has an `mcp-server` topic, or its description says "MCP server". The full map goes from 96 to 3,335 MCP servers.
 - The owner's name is part of an item's text, so "from anthropic" finds `anthropics/skills`.
 - Synonyms: a request pulls in related words from a small hand-made table (`reponebula/synonyms.py`) at weight 0.3, so a tool described in other words still matches. Four bench cases worded unlike their answers; bench on the sample: hit@5 96%, MRR 0.67 (was 0.60).

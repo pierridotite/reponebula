@@ -85,3 +85,8 @@ skill_queries = ["documentation", "git"]
 name = "video and design"
 queries = ["remotion", "motion graphics code", "ai video generation", "design system ai", "ui generation"]
 skill_queries = ["video", "design"]
+
+[[themes]]
+name = "security tools"
+queries = ["llm security", "prompt injection", "ai red teaming", "mcp security", "ai guardrails", "agent sandbox", "security scanner"]
+skill_queries = ["security", "audit"]
