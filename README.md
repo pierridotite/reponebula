@@ -14,7 +14,7 @@
 
 **[Open the map](https://pierridotite.github.io/reponebula/)** · **[How it works](#how-it-works)** · **[Use it](#use-it)** · **[From your AI assistant](#from-your-ai-assistant)** · **[Make your own map](#make-your-own-map)**
 
-<a href="https://www.linkedin.com/in/pierre-raffalli/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/linkedin-follow-dark.svg"><img src="assets/linkedin-follow-light.svg" alt="Follow Pierre Raffalli on LinkedIn" width="504" height="84"></picture></a>
+<a href="https://www.linkedin.com/in/pierre-raffalli/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/linkedin-follow-dark.svg"><img src="assets/linkedin-follow-light.svg" alt="Follow Pierre Raffalli on LinkedIn" width="264" height="40"></picture></a>
 
 </div>
 
